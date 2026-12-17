@@ -1,16 +1,29 @@
 MenuTap — START HERE
 ====================
 
-1. Open the "app" folder.
-2. Preferred: in a terminal run:
-     python3 -m http.server 8794
-   then open http://127.0.0.1:8794/
-   Or double-click index.html (some browsers limit downloads/pop-ups this way).
-3. Read HOW-TO-USE.md (English + 中文).
-4. Edit the sample menu, then on the Shop tab download the menu-text QR or print the table card.
-5. Scan the printed QR with a real phone before putting it on tables.
-6. Export a JSON backup from the Export tab.
+1. Unzip this MenuTap folder (right-click the zip file and choose "Extract" / 解壓縮).
+2. Open the "app" folder.
+3. Double-click "index.html". It opens in your web browser (Chrome, Edge or Safari).
+   You do not need a terminal.
+   If the print window for the table card does not open, your browser may be blocking
+   pop-ups: allow pop-ups for this page and click "Print table card" again.
+4. Read HOW-TO-USE.md (English + 中文).
+5. Edit the sample menu on the Menu tab. Then on the Shop tab, click
+   "Download menu-text QR" and/or "Print table card with menu QR".
+6. Scan the printed QR with a real phone before putting it on tables.
+7. Export a JSON backup from the Export tab.
+
+IMPORTANT / 重要
+----------------
+* The QR code shows the menu AS TEXT. When a customer scans it, the menu appears
+  as plain text on their phone. It does not open a website or a designed menu page.
+  二維碼顯示嘅係「文字餐牌」：客人掃碼後，手機只會顯示純文字餐牌，唔會打開網站或設計好嘅餐牌頁。
+
+* After you change the menu, you must print the table card again (and download the
+  QR again if you use the image). A card printed before the change still shows the
+  OLD menu.
+  每次改完餐牌，一定要重新列印枱卡（用圖片嘅話亦要重新下載二維碼）。改之前印嘅枱卡仍然顯示舊餐牌。
 
 LICENCES.md lists third-party code (QRCode.js, MIT).
 
-No hosting account is included. Do not expect the text QR to show a designed web page — customers see plain text.
+No hosting account is included.

@@ -1,0 +1,7 @@
+Date: Thu Dec 17 2026 16:24:39 GMT+0800 (Hong Kong Standard Time) | controls, copies only, product untouched
+control-E-A4-preferCSS.pdf <- control-E-A4.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-E-A4-default.pdf <- control-E-A4.html {"printBackground":true} | OK
+control-F-lowera6-preferCSS.pdf <- control-F-lowera6.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-F-lowera6-default.pdf <- control-F-lowera6.html {"printBackground":true} | OK
+control-G-A6land-preferCSS.pdf <- control-G-A6land.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-G-A6land-default.pdf <- control-G-A6land.html {"printBackground":true} | OK

@@ -1,0 +1,5 @@
+Date: Thu Dec 17 2026 16:23:54 GMT+0800 (Hong Kong Standard Time)
+pdf-saved-cdp-default-paper.pdf <- text-card-noprint.html {"printBackground":true} | title: Harbour Café — menu QR table card | OK
+pdf-saved-cdp-preferCSSPageSize.pdf <- text-card-noprint.html {"printBackground":true,"preferCSSPageSize":true} | title: Harbour Café — menu QR table card | OK
+pdf-saved-cdp-explicit-A6-paper.pdf <- text-card-noprint.html {"printBackground":true,"paperWidth":4.133858267716536,"paperHeight":5.826771653543307,"marginTop":0,"marginBottom":0,"marginLeft":0,"marginRight":0} | title: Harbour Café — menu QR table card | OK
+pdf-generated-asis-cdp-preferCSSPageSize.pdf <- text-card-generated.html {"printBackground":true,"preferCSSPageSize":true} | FAILED {"id":2,"error":{"code":-32000,"message":"Page is already being printed"}}

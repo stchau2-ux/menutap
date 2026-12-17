@@ -1,0 +1,7 @@
+Date: Thu Dec 17 2026 16:24:58 GMT+0800 (Hong Kong Standard Time) | controls, copies only, product untouched
+control-H-A5-preferCSS.pdf <- control-H-A5.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-H-A5-default.pdf <- control-H-A5.html {"printBackground":true} | OK
+control-I-A2-preferCSS.pdf <- control-I-A2.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-I-A2-default.pdf <- control-I-A2.html {"printBackground":true} | OK
+control-J-B5-preferCSS.pdf <- control-J-B5.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-J-B5-default.pdf <- control-J-B5.html {"printBackground":true} | OK

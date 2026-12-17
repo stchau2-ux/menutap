@@ -1,0 +1,16 @@
+MenuTap — START HERE
+====================
+
+1. Open the "app" folder.
+2. Preferred: in a terminal run:
+     python3 -m http.server 8794
+   then open http://127.0.0.1:8794/
+   Or double-click index.html (some browsers limit downloads/pop-ups this way).
+3. Read HOW-TO-USE.md (English + 中文).
+4. Edit the sample menu, then on the Shop tab download the menu-text QR or print the table card.
+5. Scan the printed QR with a real phone before putting it on tables.
+6. Export a JSON backup from the Export tab.
+
+LICENCES.md lists third-party code (QRCode.js, MIT).
+
+No hosting account is included. Do not expect the text QR to show a designed web page — customers see plain text.

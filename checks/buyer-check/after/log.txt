@@ -1,0 +1,30 @@
+Opened (headless Chrome, file:// URL, no web server): file:///workspace/new-business-next/menutap/checks/buyer-check/fresh-after/MenuTap/app/index.html
+Page URL after load: file:///workspace/new-business-next/menutap/checks/buyer-check/fresh-after/MenuTap/app/index.html
+Title: MenuTap — digital QR menu
+Tabs: tabMenu:Menu | tabShop:Shop | tabExport:Export
+Harbour Café on first open: true
+Toggled i1: Eggs Benedict soldOut=true
+Text QR status: Full: names, prices, descriptions, allergens. 504 of about 2,950 bytes used.
+Shop-tab reprint notice: The QR code shows the menu as text. Customers scan it and read the menu as plain text on their phone; it does not open a website. Print the table card again after every menu change, or customers will see the old menu.
+二維碼顯示嘅係文字餐牌；每次改完餐牌，都要重新列印枱卡。 || Print the table card again after every menu change. This QR holds the menu itself, so when you change a dish, price or sold-out mark, download it again and reprint the card. (A QR that opens a web link works differently: that one stays the same.)
+Shop-tab text-QR intro: What the QR shows
+Toast after download: Menu-text QR downloaded
+Downloads after 'Download menu-text QR': harbour-café-menu-text-qr.png
+DEFAULT pop-up setting: print window opened = 1 | toast: Menu-text QR downloaded
+POP-UP BLOCKING DISABLED: print window opened = 1 | toast: Menu-text QR downloaded
+Reprint note after download+print: The last menu-text QR you downloaded or printed matches the current menu.
+Card window title: Harbour Café — menu QR table card
+printToPDF timed out (print dialog likely open)
+Card CSS: {"img":"347.703px","card":"396.844pxx559.359px","tagline":null,"note":"rgb(0, 0, 0)"}
+After another edit, reprint note: The menu changed since you last downloaded or printed the menu-text QR. Download it again and reprint the table card, or customers will see the old menu.
+step export
+step export done
+step decode
+Download folder: harbour-café-menu-text-qr.png (45295 bytes)
+Downloaded text QR 1136x1136 decoded: yes
+Table-card embedded QR 1136x1136 decoded: yes
+06-table-card-screen.png decoded: yes | equals downloaded: true
+07-table-card-print-media.png decoded: yes | equals downloaded: true
+Downloaded text QR == table-card QR: true
+Downloaded text QR == on-screen preview text: true
+Card has 凍檸茶: true | sold-out marks: 3 | Eggs Benedict sold out: true

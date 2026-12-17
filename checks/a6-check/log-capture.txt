@@ -1,0 +1,8 @@
+Date: Thu Dec 17 2026 16:20:50 GMT+0800 (Hong Kong Standard Time)
+Opened (headless Chrome, file:// URL, no web server): file:///workspace/new-business-next/menutap/checks/a6-check/unzipped/MenuTap/app/index.html
+Page URL: file:///workspace/new-business-next/menutap/checks/a6-check/unzipped/MenuTap/app/index.html | Title: MenuTap — digital QR menu
+Shop on first open: Harbour Café
+Clicked Shop tab 'Print table card with menu QR' (#printTextCard); card windows opened: 1
+Card window title: Harbour Café — menu QR table card | URL: about:blank
+@page rule in generated card: @page { size: A6 portrait; margin: 0; }
+Buttons on Shop tab: [["tabMenu","Menu"],["tabShop","Shop"],["tabExport","Export"],["saveShop","Save shop"],["dlTextQr","Download menu-text QR"],["printTextCard","Print table card with menu QR"],["dlMenuPic","Download menu picture (PNG)"],["saveUrl","Make link QR"],["dlQr","Download link QR image"],["dlCard","Printable table card (link QR)"],["openLiveTop","Preview as customer"],["dlTop","Download menu page"]]

@@ -387,18 +387,19 @@ ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${it.allergens ? `<di
 <title>${esc(state.shopName)} — menu QR table card</title>
 <style>
 @page { size: A6 portrait; margin: 0; }
-body{margin:0;font-family:system-ui,"Noto Sans CJK HK","PingFang HK",sans-serif;background:#eee}
-.card{width:105mm;height:148mm;margin:10mm auto;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:8mm;box-sizing:border-box;border:1px solid #ddd}
-h1{margin:0 0 2mm;font-size:22pt}
-p{margin:0 0 4mm;color:#555;font-size:11pt}
-img{width:70mm;height:70mm;image-rendering:pixelated}
-.scan{margin-top:4mm;font-size:15pt;font-weight:700;line-height:1.3}
-.note{margin-top:3mm;font-size:9pt;color:#555;line-height:1.4}
+html,body{margin:0;padding:0;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font-family:system-ui,"Noto Sans CJK HK","PingFang HK",sans-serif}
+.card{width:105mm;height:148mm;margin:8mm auto;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm 5mm;box-sizing:border-box;border:1px solid #bbb}
+.shop{margin:0;font-size:21pt;font-weight:800;line-height:1.15;color:#000;max-width:95mm;overflow-wrap:anywhere}
+.tag{margin:1.5mm 0 0;color:#000;font-size:11pt;font-weight:600}
+img.qr{display:block;width:92mm;height:92mm;margin:2.5mm 0 0;image-rendering:pixelated;image-rendering:crisp-edges}
+.scan{margin-top:2.5mm;font-size:16pt;font-weight:800;line-height:1.25;color:#000}
+.note{margin-top:2mm;font-size:10pt;font-weight:600;color:#000;line-height:1.35}
 @media print{body{background:#fff}.card{margin:0;border:0}}
 </style></head><body><div class="card">
-<h1>${esc(state.shopName)}</h1>
-${state.tagline ? `<p>${esc(state.tagline)}</p>` : ""}
-<img src="${q.png}" alt="QR code containing the menu"/>
+<div class="shop">${esc(state.shopName)}</div>
+${state.tagline ? `<div class="tag">${esc(state.tagline)}</div>` : ""}
+<img class="qr" src="${q.png}" alt="QR code containing the menu"/>
 <div class="scan">Scan to read our menu<br/>掃碼睇餐牌</div>
 <div class="note">Point your phone camera at the QR code.<br/>The menu appears as text on your phone.<br/>用手機相機掃描，餐牌會以文字顯示。</div>
 </div><script>window.onload=()=>setTimeout(()=>window.print(),400)</script></body></html>`;
@@ -647,7 +648,7 @@ ${state.tagline ? `<p>${esc(state.tagline)}</p>` : ""}
           <h2>Share your menu — no website needed</h2>
           <p class="hint">Two ways to give customers your menu without uploading anything.</p>
           <h3 class="sub">1. QR code that contains the menu</h3>
-          <p class="hint">Customers point their phone camera at it and the menu appears as plain text. No website needed.</p>
+          <p class="hint"><strong>The QR code shows the menu as text.</strong> Customers point their phone camera at it and the menu appears as plain text on their phone. No website needed. 二維碼顯示嘅係文字餐牌。</p>
           <label for="textQrMode">What the QR shows</label>
           <select id="textQrMode">
             <option value="auto">Automatic (as much as fits)</option>
@@ -659,7 +660,7 @@ ${state.tagline ? `<p>${esc(state.tagline)}</p>` : ""}
             <button type="button" class="ghost" id="dlTextQr">Download menu-text QR</button>
             <button type="button" id="printTextCard">Print table card with menu QR</button>
           </div>
-          <p class="notice warn" style="margin-top:10px"><strong>Reprint after every change.</strong> This QR holds the menu itself, so when you change a dish, price or sold-out mark, download it again and reprint the card. (A QR that opens a web link works differently: that one stays the same.)</p>
+          <p class="notice warn" style="margin-top:10px"><strong>Print the table card again after every menu change.</strong> This QR holds the menu itself, so when you change a dish, price or sold-out mark, download it again and reprint the card. (A QR that opens a web link works differently: that one stays the same.)</p>
           <p id="reprintNote" class="hint" style="margin-top:6px"></p>
           <details style="margin-top:8px"><summary class="hint">See the exact text customers will see</summary><pre id="textQrText" class="textpreview"></pre></details>
 
@@ -928,6 +929,7 @@ ${state.tagline ? `<p>${esc(state.tagline)}</p>` : ""}
         </div>
         <div class="card">
           <h2>How to start / 開始</h2>
+          <p class="notice warn"><strong>The QR code shows the menu as text.</strong> Customers scan it and read the menu as plain text on their phone; it does not open a website. <strong>Print the table card again after every menu change</strong>, or customers will see the old menu.<br/>二維碼顯示嘅係文字餐牌；每次改完餐牌，都要重新列印枱卡。</p>
           <p class="hint">1. <strong>Menu</strong> — edit the sample (Harbour Café) or replace it with your dishes. Toggle “Sold out / 售罄” when something runs out.<br/>2. <strong>Shop</strong> — set your shop name, then download the <em>menu-text QR</em> or print the table card (no website needed). Or download the menu picture for WhatsApp.<br/>3. Print the card, put it on the table, and <strong>scan it with a real phone</strong> before guests arrive.<br/>4. <strong>Export</strong> — back up your menu as a JSON file. After any edit, remake and reprint the text QR / picture.</p>
         </div>
         <div class="card">

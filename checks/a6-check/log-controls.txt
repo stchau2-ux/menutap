@@ -1,0 +1,9 @@
+Date: Thu Dec 17 2026 16:24:14 GMT+0800 (Hong Kong Standard Time) | controls, copies only, product untouched
+control-A-minimal-preferCSS.pdf <- control-A-minimal.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-A-minimal-default.pdf <- control-A-minimal.html {"printBackground":true} | OK
+control-B-mm-preferCSS.pdf <- control-B-mm.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-B-mm-default.pdf <- control-B-mm.html {"printBackground":true} | OK
+control-C-A6only-preferCSS.pdf <- control-C-A6only.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-C-A6only-default.pdf <- control-C-A6only.html {"printBackground":true} | OK
+control-D-media-preferCSS.pdf <- control-D-media.html {"printBackground":true,"preferCSSPageSize":true} | OK
+control-D-media-default.pdf <- control-D-media.html {"printBackground":true} | OK

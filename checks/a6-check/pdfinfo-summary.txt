@@ -1,0 +1,29 @@
+pdfinfo summary, A6 check, 2026-12-17 16:26 HKT
+../buyer-check/after/table-card-print.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+pdf-saved-cdp-default-paper.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+pdf-saved-cdp-preferCSSPageSize.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+pdf-saved-cdp-explicit-A6-paper.pdf | pages 1 | 298.08 x 420 pts | 105.2 x 148.2 mm
+control-A-minimal-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-A-minimal-preferCSS.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-B-mm-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-B-mm-preferCSS.pdf | pages 1 | 298.08 x 420 pts | 105.2 x 148.2 mm
+control-C-A6only-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-C-A6only-preferCSS.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-D-media-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-D-media-preferCSS.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-E-A4-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-E-A4-preferCSS.pdf | pages 1 | 594.96 x 841.92 pts (A4) | 209.9 x 297.0 mm
+control-F-lowera6-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-F-lowera6-preferCSS.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-G-A6land-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-G-A6land-preferCSS.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-H-A5-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-H-A5-preferCSS.pdf | pages 1 | 420 x 594.96 pts (A5) | 148.2 x 209.9 mm
+control-I-A2-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-I-A2-preferCSS.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-J-B5-default.pdf | pages 1 | 612 x 792 pts (letter) | 215.9 x 279.4 mm
+control-J-B5-preferCSS.pdf | pages 1 | 498.96 x 708.96 pts | 176.0 x 250.1 mm
+
+A6 portrait exact: 105 x 148 mm = 297.64 x 419.53 pt
+CLI: google-chrome --headless=new --print-to-pdf and --headless=old --print-to-pdf both hung (timeout 30-40 s, exit 124), no PDF written.
+Generated card as-is (with onload window.print) via CDP printToPDF: error 'Page is already being printed'.
