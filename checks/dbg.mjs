@@ -1,0 +1,18 @@
+const list = await (await fetch("http://127.0.0.1:9444/json")).json();
+const page = list.find(t => t.type === "page");
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let id = 0; const pending = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } else if (d.method) console.log('event', d.method, JSON.stringify(d.params).slice(0,200)); };
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); return JSON.stringify(r.result).slice(0, 600); };
+console.log(await ev("document.querySelector('#tabShop') ? 'shop tab' : document.body.innerText.slice(0,200)"));
+console.log(await ev(`JSON.stringify({dis: document.querySelector('#dlTextQr')?.disabled, box: document.querySelector('#textQrBox')?.innerHTML.slice(0,120), disp: document.querySelector('#textQrBox')?.style.display})`));
+console.log(await ev("document.querySelector('#textQrStatus')?.textContent"));
+await ev("window.__dl = null; const orig = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { window.__dl = { name: this.download, href: this.href.slice(0,40) }; };");
+console.log(await ev("document.querySelector('#dlTextQr').click(); 'clicked'"));
+await new Promise(r => setTimeout(r, 800));
+console.log(await ev("JSON.stringify(window.__dl)"));
+console.log(await ev("document.querySelector('#toast').textContent"));
+console.log(await ev(`(() => { const h=document.createElement('div'); document.body.appendChild(h); try { new QRCode(h,{text:'abc',width:300,height:300}); return h.innerHTML.slice(0,300) + ' | canvas ' + !!h.querySelector('canvas') + ' w=' + h.querySelector('canvas')?.width; } catch(e) { return 'ERR ' + e.message } })()`));
+ws.close();

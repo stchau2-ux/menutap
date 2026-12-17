@@ -1,0 +1,10 @@
+const list = await (await fetch("http://127.0.0.1:9444/json")).json();
+const page = list.find(t => t.type === "page");
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let id = 0; const pending = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); return JSON.stringify(r.result ?? r).slice(0, 500); };
+console.log(await ev("(() => { const t = document.querySelector('#textQrText').textContent; const out = []; for (const lvl of ['L','M']) { const h=document.createElement('div'); document.body.appendChild(h); try { new QRCode(h,{text:t,width:640,height:640,correctLevel:QRCode.CorrectLevel[lvl]}); out.push(lvl+' ok'); } catch(e) { out.push(lvl+' ERR '+e.message);} h.remove(); } return out.join(', '); })()"));
+ws.close();

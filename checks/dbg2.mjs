@@ -1,0 +1,14 @@
+const list = await (await fetch("http://127.0.0.1:9444/json")).json();
+const page = list.find(t => t.type === "page");
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let id = 0; const pending = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); return JSON.stringify(r.result ?? r).slice(0, 800); };
+console.log(await ev(`(() => { const holder=document.createElement('div'); document.body.appendChild(holder); try { new QRCode(holder, { text: 'Harbour', width: 640, height: 640, correctLevel: QRCode.CorrectLevel['M'] }); const src = holder.querySelector('canvas'); const img = holder.querySelector('img'); const size=640; const quiet = Math.round(size*0.06)+8; const c=document.createElement('canvas'); c.width=size+quiet*2; c.height=c.width; const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,c.width,c.height); ctx.imageSmoothingEnabled=false; let how; if (src && src.width) { ctx.drawImage(src, quiet, quiet, size, size); how='canvas'; } else if (img) { ctx.drawImage(img, quiet, quiet, size, size); how='img ' + img.complete + ' ' + img.naturalWidth; } return 'canvas ' + !!src + ' ' + src?.width + ' how ' + how + ' ' + c.toDataURL().length; } catch(e) { return 'ERR ' + e.message + ' ' + e.stack } })()`));
+console.log(await ev(`(() => { const holder=document.createElement('div'); holder.style.cssText='position:fixed;left:-9999px;top:0'; document.body.appendChild(holder); try { const text = document.querySelector('#textQrText').textContent; window.__t = text; new QRCode(holder, { text, width: 640, height: 640, correctLevel: QRCode.CorrectLevel['M'] }); const src = holder.querySelector('canvas'); const img = holder.querySelector('img'); return JSON.stringify({len: text.length, canvas: !!src, w: src && src.width, img: !!img, imgSrc: img && img.src.slice(0,30)}); } catch(e) { return 'ERR ' + e.message } finally { holder.remove(); } })()`));
+console.log(await ev(`JSON.stringify({len: window.__t.length, bytes: new TextEncoder().encode(window.__t).length, head: window.__t.slice(0,300)})`));
+console.log(await ev('JSON.stringify(QRCode.CorrectLevel)'));
+console.log(await ev('location.reload(); 1')); await new Promise(r=>setTimeout(r,1200)); console.log(await ev("document.querySelector('#tabShop').click(); 1")); await new Promise(r=>setTimeout(r,500)); console.log(await ev('window.__qrErr')); console.log(await ev('window.__qrArgs'));
+ws.close();

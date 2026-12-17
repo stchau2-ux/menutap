@@ -1,0 +1,29 @@
+{
+  "verifiedAtHKT": "2026-12-17 13:47 HKT",
+  "method": "headless Chrome CDP + jsQR (computer decode, not phone scan)",
+  "sample": {
+    "phoneHasChinese": true,
+    "phoneSoldOutCount": 2,
+    "textQrStatus": "Full: names, prices, descriptions, allergens. 485 of about 2,950 bytes used.",
+    "previewBytes": 485
+  },
+  "ownerFlow": {
+    "editedMenuDecodeMatch": true,
+    "editedHadEggsSoldOut": true,
+    "sampleTextQrDecodeOk": true,
+    "sampleCardQrDecodeOk": true,
+    "sampleTextMatchesCard": true,
+    "sampleTextMatchesPreview": true,
+    "sampleHasChinese": true,
+    "sampleSoldOutMarks": 2,
+    "tableCardBilingual": true,
+    "menuPicturePngBytes": 402443,
+    "menuPictureIsPng": true
+  },
+  "exportTab": {
+    "limits": false,
+    "reset": true,
+    "backup": true,
+    "import": true
+  }
+}

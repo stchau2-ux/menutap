@@ -1,0 +1,11 @@
+const list = await (await fetch("http://127.0.0.1:9444/json")).json();
+const page = list.find(t => t.type === "page");
+const ws = new WebSocket(page.webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let id = 0; const pending = new Map();
+ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id && pending.has(d.id)) { pending.get(d.id)(d); pending.delete(d.id); } };
+const send = (method, params = {}) => new Promise(r => { const i = ++id; pending.set(i, r); ws.send(JSON.stringify({ id: i, method, params })); });
+const ev = async (expr) => { const r = await send("Runtime.evaluate", { expression: expr, awaitPromise: true, returnByValue: true }); return JSON.stringify(r.result ?? r).slice(0, 500); };
+console.log(await ev("(() => { const t = document.querySelector('#textQrText').textContent; const variants = {orig: t, noBullet: t.split('\\u25a0').join('*'), noNewline: t.split(String.fromCharCode(10)).join(' ')}; const out = {}; for (const [k, v] of Object.entries(variants)) { const h=document.createElement('div'); document.body.appendChild(h); try { new QRCode(h,{text:v,width:640,height:640,correctLevel:QRCode.CorrectLevel.L}); out[k]='ok'; } catch(e) { out[k]='ERR '+e.message;} h.remove(); } out.codes = [...t].filter(c => c.charCodeAt(0) > 126 || c.charCodeAt(0) < 32).map(c => c.charCodeAt(0).toString(16)).join(' '); out.len=t.length; return JSON.stringify(out); })()"));
+console.log(await ev("(() => { const mk = (v, lvl) => { const h=document.createElement('div'); document.body.appendChild(h); let r; try { new QRCode(h,{text:v,width:300,height:300,correctLevel:QRCode.CorrectLevel[lvl]}); r='ok'; } catch(e) { r='ERR '+e.message;} h.remove(); return r; }; const t = document.querySelector('#textQrText').textContent; const out = {}; out.noNonAscii = mk([...t].map(c => c.charCodeAt(0) > 126 ? '?' : c).join(''), 'L'); out.lines = t.split(String.fromCharCode(10)).map(l => mk(l, 'L')); out.e9 = mk('aaaa\\u00e9aaaa', 'L'); out.cjk = mk('\u5168\u65e5', 'L'); out.bullet = mk('\\u25a0', 'L'); return JSON.stringify(out); })()"));
+ws.close();
