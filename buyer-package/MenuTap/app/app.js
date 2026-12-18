@@ -36,10 +36,30 @@
     rose: { hero: "linear-gradient(160deg,#3a1520,#7a3048)", price: "#a13d5c" }
   };
 
+  function sanitizeState(parsed) {
+    if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.categories)) return null;
+    parsed.categories = parsed.categories.filter(c => c && typeof c === "object").map(c => ({
+      id: String(c.id || uid()), name: String(c.name ?? "Category"),
+      items: (Array.isArray(c.items) ? c.items : []).filter(it => it && typeof it === "object").map(it => ({
+        id: String(it.id || uid()), name: String(it.name ?? "Untitled"), desc: String(it.desc ?? ""),
+        price: String(it.price ?? "0"), allergens: String(it.allergens ?? ""),
+        spicy: !!it.spicy, soldOut: !!it.soldOut
+      }))
+    }));
+    if (!parsed.categories.length) parsed.categories = structuredClone(DEFAULT.categories);
+    if (typeof parsed.shopName !== "string" || !parsed.shopName) parsed.shopName = "My café";
+    if (typeof parsed.tagline !== "string") parsed.tagline = "";
+    if (typeof parsed.currency !== "string" || !parsed.currency) parsed.currency = "HK$";
+    if (!THEMES[parsed.theme]) parsed.theme = "teal";
+    if (typeof parsed.publicUrl !== "string") parsed.publicUrl = "";
+    if (typeof parsed.textQrPrinted !== "string") delete parsed.textQrPrinted;
+    return parsed;
+  }
+
   function load() {
     try {
       const raw = localStorage.getItem(STORE);
-      if (raw) return JSON.parse(raw);
+      if (raw) { const clean = sanitizeState(JSON.parse(raw)); if (clean) return clean; }
     } catch (_) {}
     return structuredClone(DEFAULT);
   }
@@ -50,8 +70,12 @@
   let editCatId = state.categories[0]?.id || null;
 
   function save() {
-    localStorage.setItem(STORE, JSON.stringify(state));
-    toast("Saved on this browser");
+    try {
+      localStorage.setItem(STORE, JSON.stringify(state));
+      toast("Saved on this browser");
+    } catch (_) {
+      toast("Could not save in this browser — export a JSON backup now");
+    }
   }
 
   function toast(msg) {
@@ -64,7 +88,7 @@
 
   function money(v) {
     const n = Number(v);
-    if (Number.isFinite(n)) return state.currency + n.toFixed(n % 1 ? 1 : 0);
+    if (Number.isFinite(n)) return state.currency + (Number.isInteger(n) ? String(n) : n.toFixed(2));
     return state.currency + v;
   }
 
@@ -123,7 +147,7 @@ ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${it.allergens ? `<di
     const blob = new Blob([buildPublicHtml()], { type: "text/html;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
-    a.download = (state.shopName || "menu").replace(/\s+/g, "-").toLowerCase() + "-menu.html";
+    a.download = fileBase() + "-menu.html";
     a.click();
     URL.revokeObjectURL(a.href);
     toast("Menu HTML downloaded");
@@ -152,14 +176,9 @@ ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${it.allergens ? `<di
         const parsed = JSON.parse(reader.result);
         if (!parsed || !Array.isArray(parsed.categories)) throw new Error("bad");
         if (!confirm("Replace the menu on this browser with the imported file? Export a backup first if you want to keep the current one.")) return;
-        parsed.categories = parsed.categories.filter(c => c && typeof c === "object").map(c => ({
-          ...c, id: c.id || uid(), name: String(c.name ?? "Category"),
-          items: (Array.isArray(c.items) ? c.items : []).filter(it => it && typeof it === "object").map(it => ({ ...it, id: it.id || uid() }))
-        }));
-        if (typeof parsed.shopName !== "string") parsed.shopName = "My café";
-        if (!THEMES[parsed.theme]) parsed.theme = "teal";
-        if (typeof parsed.currency !== "string" || !parsed.currency) parsed.currency = "HK$";
-        state = parsed;
+        const clean = sanitizeState(parsed);
+        if (!clean) throw new Error("bad");
+        state = clean;
         editCatId = state.categories[0]?.id || null;
         save();
         render();
@@ -196,23 +215,29 @@ ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${it.allergens ? `<di
     return String(v ?? "").replace(/\s+/g, " ").trim();
   }
 
+  // The bundled QR library encodes UTF-16 surrogate halves separately, so emoji
+  // (astral-plane characters) would scan as broken text. Drop them from QR text only.
+  function qrLine(v) {
+    return oneLine(v).replace(/[\uD800-\uDFFF\uFE0F]/g, "").replace(/\s+/g, " ").trim();
+  }
+
   // Builds the plain text a customer sees after scanning. mode: "full" | "short" | "names"
   function buildMenuText(mode) {
     const out = [];
-    out.push(oneLine(state.shopName) || "Menu");
-    if (oneLine(state.tagline)) out.push(oneLine(state.tagline));
+    out.push(qrLine(state.shopName) || "Menu");
+    if (qrLine(state.tagline)) out.push(qrLine(state.tagline));
     let dishes = 0;
     state.categories.forEach(cat => {
       if (!cat.items.length) return;
       out.push("");
-      out.push("■ " + oneLine(cat.name));
+      out.push("■ " + qrLine(cat.name));
       cat.items.forEach(it => {
         dishes++;
-        let line = oneLine(it.name) + (it.spicy ? " (spicy 辣)" : "") + "  " + money(it.price);
+        let line = qrLine(it.name) + (it.spicy ? " (spicy 辣)" : "") + "  " + money(it.price);
         if (it.soldOut) line += "  [SOLD OUT 售罄]";
         out.push(line);
-        if (mode === "full" && oneLine(it.desc)) out.push("  " + oneLine(it.desc));
-        if (mode !== "names" && oneLine(it.allergens)) out.push("  Allergens 致敏原: " + oneLine(it.allergens));
+        if (mode === "full" && qrLine(it.desc)) out.push("  " + qrLine(it.desc));
+        if (mode !== "names" && qrLine(it.allergens)) out.push("  Allergens 致敏原: " + qrLine(it.allergens));
       });
     });
     if (!dishes) out.push("", "(No dishes yet)");
@@ -386,13 +411,13 @@ ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${it.allergens ? `<di
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
 <title>${esc(state.shopName)} — menu QR table card</title>
 <style>
-@page { size: A6 portrait; margin: 0; }
+@page { size: 105mm 148mm; margin: 0; }
 html,body{margin:0;padding:0;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:system-ui,"Noto Sans CJK HK","PingFang HK",sans-serif}
 .card{width:105mm;height:148mm;margin:8mm auto;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm 5mm;box-sizing:border-box;border:1px solid #bbb}
 .shop{margin:0;font-size:21pt;font-weight:800;line-height:1.15;color:#000;max-width:95mm;overflow-wrap:anywhere}
 .tag{margin:1.5mm 0 0;color:#000;font-size:11pt;font-weight:600}
-img.qr{display:block;width:92mm;height:92mm;margin:2.5mm 0 0;image-rendering:pixelated;image-rendering:crisp-edges}
+img.qr{display:block;width:80mm;height:80mm;margin:2.5mm 0 0;image-rendering:pixelated;image-rendering:crisp-edges}
 .scan{margin-top:2.5mm;font-size:16pt;font-weight:800;line-height:1.25;color:#000}
 .note{margin-top:2mm;font-size:10pt;font-weight:600;color:#000;line-height:1.35}
 @media print{body{background:#fff}.card{margin:0;border:0}}
@@ -603,7 +628,7 @@ ${state.tagline ? `<div class="tag">${esc(state.tagline)}</div>` : ""}
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
 <title>${esc(state.shopName)} — table card</title>
 <style>
-@page { size: A6 portrait; margin: 0; }
+@page { size: 105mm 148mm; margin: 0; }
 body{margin:0;font-family:system-ui,sans-serif;background:#eee}
 .card{width:105mm;height:148mm;margin:10mm auto;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10mm;box-sizing:border-box;border:1px solid #ddd}
 h1{margin:0 0 4mm;font-size:22pt}
@@ -718,9 +743,9 @@ ${state.tagline ? `<p>${esc(state.tagline)}</p>` : ""}
 
     // menu tab
     const cat = state.categories.find(c => c.id === editCatId) || state.categories[0];
-    const catOptions = state.categories.map(c => `<option value="${c.id}" ${c.id===cat?.id?"selected":""}>${esc(c.name)}</option>`).join("");
+    const catOptions = state.categories.map(c => `<option value="${esc(c.id)}" ${c.id===cat?.id?"selected":""}>${esc(c.name)}</option>`).join("");
     const items = (cat?.items || []).map(it => `
-      <div class="item-row ${it.soldOut ? "sold" : ""}" data-id="${it.id}">
+      <div class="item-row ${it.soldOut ? "sold" : ""}" data-id="${esc(it.id)}">
         <div>
           <strong>${esc(it.name)}</strong>
           <div class="item-meta">${esc(money(it.price))} · ${esc(it.desc || "No description")}</div>
@@ -731,9 +756,9 @@ ${state.tagline ? `<p>${esc(state.tagline)}</p>` : ""}
           </div>
         </div>
         <div class="stack">
-          <button type="button" class="small ghost" data-edit="${it.id}">Edit</button>
-          <button type="button" class="small ghost" data-toggle="${it.id}">${it.soldOut ? "Restock" : "Sold out"}</button>
-          <button type="button" class="small danger" data-del="${it.id}">Delete</button>
+          <button type="button" class="small ghost" data-edit="${esc(it.id)}">Edit</button>
+          <button type="button" class="small ghost" data-toggle="${esc(it.id)}">${it.soldOut ? "Restock" : "Sold out"}</button>
+          <button type="button" class="small danger" data-del="${esc(it.id)}">Delete</button>
         </div>
       </div>`).join("");
 
