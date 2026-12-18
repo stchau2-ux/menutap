@@ -386,7 +386,7 @@ ${it.desc ? `<div class="desc">${esc(it.desc)}</div>` : ""}${it.allergens ? `<di
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
 <title>${esc(state.shopName)} — menu QR table card</title>
 <style>
-@page { size: A6 portrait; margin: 0; }
+@page { size: 105mm 148mm; margin: 0; }
 html,body{margin:0;padding:0;background:#fff;color:#000;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 body{font-family:system-ui,"Noto Sans CJK HK","PingFang HK",sans-serif}
 .card{width:105mm;height:148mm;margin:8mm auto;background:#fff;color:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4mm 5mm;box-sizing:border-box;border:1px solid #bbb}
@@ -603,7 +603,7 @@ ${state.tagline ? `<div class="tag">${esc(state.tagline)}</div>` : ""}
     const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"/>
 <title>${esc(state.shopName)} — table card</title>
 <style>
-@page { size: A6 portrait; margin: 0; }
+@page { size: 105mm 148mm; margin: 0; }
 body{margin:0;font-family:system-ui,sans-serif;background:#eee}
 .card{width:105mm;height:148mm;margin:10mm auto;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10mm;box-sizing:border-box;border:1px solid #ddd}
 h1{margin:0 0 4mm;font-size:22pt}
