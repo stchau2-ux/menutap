@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MenuTap 語音落單 Demo — 海港小館</title>
+<style>
+:root{--green:#0e4d3a;--green2:#146b50;--bg:#f6f3ec;--card:#fff;--ink:#1c2420;--mut:#6b756f;--amber:#e8a33d;--red:#c0392b}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--ink)}
+.wrap{max-width:560px;margin:auto;padding:16px 16px 120px}
+header{display:flex;gap:12px;align-items:center;padding:8px 0 4px}
+.logo{width:52px;height:52px;border-radius:14px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px}
+h1{font-size:20px;margin:0}.sub{color:var(--mut);font-size:13px}
+.hero{background:var(--green);color:#fff;border-radius:20px;padding:20px;margin:14px 0;text-align:center}
+.hero p{margin:0 0 14px;font-size:15px;line-height:1.5}
+#mic{width:92px;height:92px;border-radius:50%;border:4px solid rgba(255,255,255,.35);background:#fff;color:var(--green);font-size:38px;cursor:pointer}
+#mic.listening{background:var(--amber);color:#fff;animation:pulse 1.1s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(232,163,61,.6)}100%{box-shadow:0 0 0 26px rgba(232,163,61,0)}}
+#micLabel{margin-top:10px;font-size:14px;opacity:.95}
+#transcript{min-height:24px;margin-top:8px;font-size:17px;font-weight:600}
+.fallback{display:flex;gap:8px;margin:12px 0}
+.fallback input{flex:1;padding:13px 14px;border:1px solid #ddd;border-radius:12px;font-size:16px}
+button.act{background:var(--green);color:#fff;border:0;border-radius:12px;padding:13px 18px;font-size:16px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 16px}
+.chip{background:#fff;border:1px solid #ddd;border-radius:999px;padding:8px 13px;font-size:14px;cursor:pointer}
+.card{background:var(--card);border-radius:16px;padding:16px;margin:12px 0;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+.card h2{font-size:16px;margin:0 0 10px}
+.line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #f0ece2;font-size:16px}
+.line:last-child{border-bottom:0}.mods{color:var(--green2);font-size:14px}
+.warn{color:var(--red);font-size:14px}
+.choices{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.choice{text-align:left;background:#fbf9f3;border:1.5px solid #e5ddc9;border-radius:12px;padding:12px 14px;font-size:16px;cursor:pointer}
+.choice:active{border-color:var(--green)}
+.readback{background:#fff8ec;border:1.5px solid var(--amber);border-radius:16px;padding:16px;margin:12px 0;font-size:17px;line-height:1.6}
+.readback .btns{display:flex;gap:10px;margin-top:12px}
+.readback button{flex:1;padding:14px;border-radius:12px;font-size:16px;cursor:pointer;border:0}
+#confirmBtn{background:var(--green);color:#fff}#redoBtn{background:#eee}
+.menu h3{color:var(--green);margin:16px 0 6px;font-size:15px}
+.mi{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0ece2;font-size:15px}
+.mi.out{opacity:.45}.badge{background:#f3d9d7;color:var(--red);border-radius:6px;padding:1px 7px;font-size:12px}
+.note{color:var(--mut);font-size:13px;line-height:1.6;margin-top:14px}
+#done{display:none;background:var(--green);color:#fff;border-radius:16px;padding:18px;text-align:center;font-size:17px;margin:12px 0}
+</style></head><body><div class="wrap">
+<header><div class="logo">M</div><div><h1>海港小館 Harbour Corner</h1><div class="sub">MenuTap 語音落單 · 示範餐牌</div></div></header>
+
+<section class="hero">
+<p>唔使搵嚟搵去撳餐牌。<br>撳住個掣，好似同伙計講咁落單就得。</p>
+<button id="mic" aria-label="語音落單">🎙</button>
+<div id="micLabel">撳一下，講你想食乜</div>
+<div id="transcript"></div>
+</section>
+
+<div class="fallback">
+<input id="textIn" placeholder="或者打字：一碗牛腩麵少辣、一杯凍檸茶少甜" enterkeyhint="go">
+<button class="act" id="textBtn">落單</button>
+</div>
+<div class="chips" id="chips"></div>
+
+<div id="result"></div>
+<div id="done"></div>
+
+<section class="card menu"><h2>餐牌 Menu</h2><div id="menuList"></div></section>
+<p class="note">示範說明：語音辨識用瀏覽器 Web Speech API（zh-HK），Chrome / Android 支援較好；iPhone Safari 如唔支援會自動叫你打字。唔肯定你講邊樣時，MenuTap 會俾 2–3 個選擇你揀，唔會亂估；落單前一定覆單俾你確認。</p>
+</div>
+<script>
+// MenuTap voice-order matching logic — pure JS, testable in Node and browser.
+// Cantonese order text -> matched menu items + modifiers + quantity.
+// Uncertain matches return 2-3 choices; never silently guess.
+"use strict";
+
+const MENU = [
+  {id:"beef-brisket-noodle", n:"牛腩麵", en:"Beef Brisket Noodles", p:58, cat:"粉麵", aliases:["牛腩面","牛南面","牛腩","腩麵"], spicy:false, out:false},
+  {id:"beef-tendon-noodle", n:"牛筋麵", en:"Beef Tendon Noodles", p:58, cat:"粉麵", aliases:["牛筋面","牛根面"], spicy:false, out:false},
+  {id:"wonton-noodle", n:"雲吞麵", en:"Wonton Noodles", p:48, cat:"粉麵", aliases:["云吞面","雲吞面","餛飩麵"], spicy:false, out:false},
+  {id:"fishball-noodle", n:"魚蛋粉", en:"Fish Ball Rice Noodles", p:42, cat:"粉麵", aliases:["魚蛋麵","魚蛋粉麵"], spicy:false, out:false},
+  {id:"beef-hofun", n:"乾炒牛河", en:"Stir-fried Beef Ho Fun", p:68, cat:"炒粉麵", aliases:["炒牛河","乾炒牛河粉"], spicy:false, out:false},
+  {id:"singapore-noodle", n:"星洲炒米", en:"Singapore Fried Vermicelli", p:65, cat:"炒粉麵", aliases:["星州炒米","星洲炒米粉"], spicy:true, out:false},
+  {id:"char-siu-rice", n:"叉燒飯", en:"Char Siu Rice", p:55, cat:"飯類", aliases:["叉燒","义燒飯"], spicy:false, out:false},
+  {id:"poached-chicken-rice", n:"切雞飯", en:"Poached Chicken Rice", p:56, cat:"飯類", aliases:["白切雞飯","切雞"], spicy:false, out:false},
+  {id:"hainan-chicken-rice", n:"海南雞飯", en:"Hainanese Chicken Rice", p:62, cat:"飯類", aliases:["海南雞"], spicy:false, out:false},
+  {id:"pineapple-bun", n:"菠蘿油", en:"Pineapple Bun with Butter", p:18, cat:"包點", aliases:["波羅油","菠蘿包"], spicy:false, out:false},
+  {id:"egg-tart", n:"蛋撻", en:"Egg Tart", p:12, cat:"包點", aliases:["蛋塔"], spicy:false, out:false},
+  {id:"iced-lemon-tea", n:"凍檸茶", en:"Iced Lemon Tea", p:32, cat:"飲品", aliases:["凍寧茶","凍檸檬茶","凍ling茶"], spicy:false, out:false},
+  {id:"hot-lemon-tea", n:"熱檸茶", en:"Hot Lemon Tea", p:28, cat:"飲品", aliases:["熱寧茶","熱檸檬茶"], spicy:false, out:false},
+  {id:"iced-milk-tea", n:"凍奶茶", en:"Iced Milk Tea", p:32, cat:"飲品", aliases:["凍奶","冰奶茶"], spicy:false, out:false},
+  {id:"hot-milk-tea", n:"熱奶茶", en:"Hot Milk Tea", p:28, cat:"飲品", aliases:["熱奶"], spicy:false, out:false},
+  {id:"coffee", n:"咖啡", en:"Coffee", p:30, cat:"飲品", aliases:["齋啡","黑咖啡"], spicy:false, out:false},
+  {id:"yuenyeung", n:"鴛鴦", en:"Yuenyeung (Coffee + Tea)", p:32, cat:"飲品", aliases:["鴛鴦茶"], spicy:false, out:false},
+  {id:"signature-breakfast", n:"招牌全日早餐", en:"Signature Breakfast", p:98, cat:"早餐", aliases:["全日早餐","招牌早餐"], spicy:false, out:false},
+  {id:"avocado-toast", n:"牛油果多士", en:"Avocado Toast", p:78, cat:"早餐", aliases:["牛油果吐司"], spicy:true, out:false},
+  {id:"soup-of-day", n:"是日餐湯", en:"Soup of the Day", p:48, cat:"早餐", aliases:["餐湯","例湯"], spicy:false, out:true},
+];
+
+const MODIFIERS = ["少辣","走辣","加辣","大辣","中辣","微辣","少甜","走甜","多甜","少冰","走冰","多冰","少油","走蔥","多蔥","走芫荽","加底","少飯","多飯","走肥","瘦啲","多汁","少汁","走醬","加蛋","走蛋","烘底","唔烘"];
+const QTY = {"一":1,"二":2,"兩":2,"三":3,"四":4,"五":5,"六":6,"1":1,"2":2,"3":3,"4":4,"5":5,"6":6};
+// Common Cantonese ASR homophone / simplified slips -> canonical char
+const HOMOPHONE = {"寧":"檸","南":"腩","面":"麵","云":"雲","义":"叉","波":"菠","塔":"撻","州":"洲"};
+
+function normalize(s){
+  return String(s||"").toLowerCase()
+    .replace(/[\s，。、,.!?！？;；:：「」『』()（）]/g,"")
+    .split("").map(c=>HOMOPHONE[c]||c).join("");
+}
+function bigrams(s){const o=new Set();for(let i=0;i<s.length-1;i++)o.add(s.slice(i,i+2));return o;}
+function dice(a,b){
+  if(!a||!b)return 0; if(a===b)return 1;
+  const A=bigrams(a),B=bigrams(b); if(!A.size||!B.size)return a[0]===b[0]?0.3:0;
+  let hit=0; A.forEach(g=>{if(B.has(g))hit++}); return 2*hit/(A.size+B.size);
+}
+function lev(a,b){
+  const m=a.length,n=b.length; if(!m||!n)return Math.max(m,n);
+  let prev=Array.from({length:n+1},(_,i)=>i);
+  for(let i=1;i<=m;i++){const cur=[i];
+    for(let j=1;j<=n;j++)cur[j]=Math.min(prev[j]+1,cur[j-1]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));
+    prev=cur;}
+  return prev[n];
+}
+function scoreSegment(seg,item){
+  const names=[item.n,...(item.aliases||[])].map(normalize);
+  let best=0;
+  for(const name of names){
+    let s=0;
+    if(seg===name)s=1;
+    else if(seg.includes(name))s=0.92;                 // "我想食牛腩麵" contains item
+    else if(name.includes(seg)&&seg.length>=2)s=0.78; // "雞飯" inside 海南雞飯
+    else s=Math.max(dice(seg,name), 1-lev(seg,name)/Math.max(seg.length,name.length));
+    // partial: longest common substring ratio helps ASR slips
+    best=Math.max(best,s);
+  }
+  return best;
+}
+function extractModifiers(seg){
+  const mods=[]; let rest=seg;
+  for(const m of MODIFIERS){ if(rest.includes(m)){mods.push(m); rest=rest.replace(m,"");} }
+  return {mods,rest};
+}
+function extractQty(seg){
+  const m=seg.match(/([一二兩三四五六1-6])\s*(碗|杯|碟|個|份|件|客)/);
+  if(m)return {qty:QTY[m[1]]||1, rest:seg.replace(m[0],"")};
+  return {qty:1,rest:seg};
+}
+const FILLER=/唔該|麻煩|我想要|我想食|我想飲|我要|俾我|畀我|幫我|同我|要|食|飲|嚟|來/g;
+
+function parseSegment(raw,menu){
+  const norm=normalize(raw);
+  const {mods,rest:r1}=extractModifiers(norm);
+  const {qty,rest:r2}=extractQty(r1);
+  const seg=r2.replace(FILLER,"");
+  if(!seg)return null;
+  const ranked=(menu||MENU).map(item=>({item,score:scoreSegment(seg,item)}))
+    .sort((a,b)=>b.score-a.score);
+  const top=ranked[0],second=ranked[1]||{score:0};
+  const base={raw:raw.trim(),segment:seg,qty,modifiers:mods};
+  if(top.score>=0.62 && top.score-second.score>=0.12)
+    return {...base,status:top.item.out?"soldout":"matched",item:top.item,score:+top.score.toFixed(2),choices:[]};
+  if(top.score>=0.35)
+    return {...base,status:"uncertain",item:null,score:+top.score.toFixed(2),
+      choices:ranked.filter(r=>r.score>=0.35).slice(0,3).map(r=>({item:r.item,score:+r.score.toFixed(2)}))};
+  return {...base,status:"notfound",item:null,score:+top.score.toFixed(2),choices:[]};
+}
+
+function parseOrder(text,menu){
+  const parts=String(text||"").split(/[、，,;；]|同埋|仲有|再加|加埋|\s+同\s+/).map(s=>s.trim()).filter(Boolean);
+  // also split "X同Y" when both sides non-empty and no other separator worked
+  const segs=[];
+  for(const p of parts){
+    if(p.includes("同")&&p.length>4){p.split("同").forEach(x=>x.trim()&&segs.push(x));}
+    else segs.push(p);
+  }
+  return segs.map(s=>parseSegment(s,menu)).filter(Boolean);
+}
+
+function readback(lines){
+  const ok=lines.filter(l=>l.item);
+  if(!ok.length)return "";
+  const parts=ok.map(l=>`${l.item.n}${l.modifiers.length?l.modifiers.join(""):""}${l.qty>1?" ×"+l.qty:""}`);
+  const total=ok.reduce((s,l)=>s+l.item.p*l.qty,0);
+  return `覆單：${parts.join("、")}，合共 HK$${total}。係咪要呢啲？`;
+}
+
+if(typeof module!=="undefined"&&module.exports)
+  module.exports={MENU,MODIFIERS,normalize,scoreSegment,parseSegment,parseOrder,readback};
+
+// MenuTap open connector — canonical order payload + delivery routing (prototype)
+// Spec: ../../INTEGRATION_ARCHITECTURE.md  (schema_version 1.0)
+(function (root) {
+  function uid(p){return p+"_"+Date.now().toString(36)+Math.random().toString(36).slice(2,10);}
+  // lines: [{item:{n,p,sku?},qty,modifiers:[],status}] from voice-match.js
+  function buildOrder(lines, opts){
+    opts=opts||{};
+    var ok=lines.filter(function(l){return l.item&&l.status==="matched";});
+    if(!ok.length) throw new Error("NO_MATCHED_LINES");
+    var outLines=ok.map(function(l,i){
+      var unit=Math.round(l.item.p*100);
+      return {line_id:"ln_"+(i+1),item_id:l.item.id||null,sku:l.item.sku||null,
+        name_snapshot:{"zh-HK":l.item.n},qty:l.qty,unit_price_minor:unit,
+        modifiers:(l.modifiers||[]).map(function(m){return {name:m,price_delta_minor:0};}),
+        line_total_minor:unit*l.qty,kitchen_status:"pending"};
+    });
+    var subtotal=outLines.reduce(function(s,l){return s+l.line_total_minor;},0);
+    var service=opts.serviceChargeBps?Math.round(subtotal*opts.serviceChargeBps/10000):0;
+    return {schema_version:"1.0",order_id:uid("ord"),
+      client_order_id:opts.clientOrderId||uid("c"),
+      idempotency_key:opts.idempotencyKey||uid("idem"),
+      merchant_id:opts.merchantId||"mer_demo",location_id:opts.locationId||"loc_demo",
+      session_id:opts.sessionId||null,
+      table:opts.table||{table_id:"tbl_demo",label:"示範枱"},
+      channel:"voice_qr",fulfilment:opts.fulfilment||"dine_in",
+      menu_version:opts.menuVersion||1,status:"submitted",
+      kitchen_status:"pending_acceptance",payment_status:"pay_at_counter",
+      currency:"HKD",lines:outLines,
+      totals:{subtotal_minor:subtotal,service_charge_minor:service,grand_total_minor:subtotal+service},
+      voice:{transcript:opts.transcript||"",language:"zh-HK",confirmed_by_guest:true},
+      external_refs:{},created_at:new Date().toISOString()};
+  }
+  // Delivery routing: primary + escalation chain. POS is one adapter among many;
+  // no-POS shops still get dashboard/print/WhatsApp — order is never dropped.
+  function routeDeliveries(order, config){
+    config=config||{};
+    var channels=config.channels||["dashboard","print","whatsapp"];
+    return channels.map(function(ch,i){
+      return {delivery_id:uid("dlv"),order_id:order.order_id,channel:ch,
+        role:i===0?"primary":"escalation",status:"queued",
+        event_type:"order.submitted",attempts:0,
+        note:ch==="pos"?"adapter: map external_ids, dedupe on order_id":
+             ch==="print"?"ESC/POS via local bridge (outbound WSS)":
+             ch==="whatsapp"?"utility template + dashboard deep link":
+             ch==="email"?"backup copy only, never sole kitchen alert":
+             "SSE + repeating sound until accepted"};
+    });
+  }
+  function whatsappText(order){
+    var items=order.lines.map(function(l){
+      var mods=l.modifiers.map(function(m){return m.name;}).join(" ");
+      return "• "+l.name_snapshot["zh-HK"]+(mods?" ("+mods+")":"")+(l.qty>1?" ×"+l.qty:"");
+    }).join("\n");
+    return "🧾 MenuTap 新單 "+order.order_id+"\n枱: "+order.table.label+"\n"+items+
+      "\n合共 HK$"+(order.totals.grand_total_minor/100).toFixed(2)+"（櫃檯付款）";
+  }
+  var api={buildOrder:buildOrder,routeDeliveries:routeDeliveries,whatsappText:whatsappText};
+  if(typeof module!=="undefined")module.exports=api; root.MenuTapConnector=api;
+})(typeof window!=="undefined"?window:globalThis);
+
+</script>
+<script>
+const $=s=>document.querySelector(s);
+let lines=[]; // parsed order lines
+const EXAMPLES=["一碗牛腩麵少辣、一杯凍檸茶少甜","唔該兩杯凍奶茶少冰","雞飯","雲吞面走蔥","壽司"];
+$("#chips").innerHTML=EXAMPLES.map(e=>`<button class="chip">${e}</button>`).join("");
+document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>handle(c.textContent));
+
+// menu list
+(function(){let h="",cat="";
+ for(const i of MENU){ if(i.cat!==cat){cat=i.cat;h+=`<h3>${cat}</h3>`}
+  h+=`<div class="mi ${i.out?"out":""}"><span>${i.n} <small style="color:#999">${i.en}</small> ${i.out?'<span class="badge">售罄</span>':""}</span><span>HK$${i.p}</span></div>`}
+ $("#menuList").innerHTML=h;})();
+
+function handle(text){
+  $("#done").style.display="none";
+  $("#transcript").textContent="「"+text+"」";
+  lines=parseOrder(text);
+  render();
+}
+function render(){
+  const box=$("#result");
+  if(!lines.length){box.innerHTML="";return}
+  let h=`<section class="card"><h2>聽到你想叫 👂</h2>`;
+  lines.forEach((l,i)=>{
+    if(l.status==="matched")
+      h+=`<div class="line"><span>✅ ${l.item.n}${l.qty>1?" ×"+l.qty:""} <span class="mods">${l.modifiers.join(" ")}</span></span><span>HK$${l.item.p*l.qty}</span></div>`;
+    else if(l.status==="soldout")
+      h+=`<div class="line"><span>😔 ${l.item.n} <span class="warn">今日售罄，揀過第二樣啦</span></span></div>`;
+    else if(l.status==="uncertain")
+      h+=`<div><div class="line"><span>🤔 「${l.raw}」係咪指…</span></div><div class="choices">`+
+        l.choices.map((c,j)=>`<button class="choice" data-line="${i}" data-choice="${j}">${c.item.n} · HK$${c.item.p}${c.item.out?' <span class="badge">售罄</span>':""}</button>`).join("")+
+        `</div></div>`;
+    else
+      h+=`<div class="line"><span>❓ 「${l.raw}」餐牌好似冇呢樣，再講一次？</span></div>`;
+  });
+  h+=`</section>`;
+  const rb=readback(lines);
+  const pending=lines.some(l=>l.status==="uncertain");
+  if(rb&&!pending)
+    h+=`<div class="readback">🗣 ${rb}<div class="btns"><button id="confirmBtn">係，落單 ✅</button><button id="redoBtn">唔係，重講</button></div></div>`;
+  else if(rb&&pending)
+    h+=`<div class="readback">揀埋上面唔肯定嗰樣，我再覆單俾你聽。</div>`;
+  box.innerHTML=h;
+  box.querySelectorAll(".choice").forEach(b=>b.onclick=()=>{
+    const l=lines[+b.dataset.line],c=l.choices[+b.dataset.choice];
+    l.item=c.item;l.status=c.item.out?"soldout":"matched";l.choices=[];render();speakReadback();
+  });
+  const cb=$("#confirmBtn"); if(cb)cb.onclick=confirmOrder;
+  const rbBtn=$("#redoBtn"); if(rbBtn)rbBtn.onclick=()=>{lines=[];render();$("#transcript").textContent="";startListening();};
+  speakReadback();
+}
+function speakReadback(){
+  const rb=readback(lines);
+  if(!rb||lines.some(l=>l.status==="uncertain"))return;
+  try{const u=new SpeechSynthesisUtterance(rb.replace("HK$","港幣"));u.lang="zh-HK";speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+}
+function confirmOrder(){
+  const order=MenuTapConnector.buildOrder(lines,{transcript:$("#transcript").textContent});
+  const deliveries=MenuTapConnector.routeDeliveries(order,{});
+  const total=order.totals.grand_total_minor/100;
+  $("#done").style.display="block";
+  $("#done").innerHTML=`✅ 落單成功（示範）<br>${order.lines.map(l=>l.name_snapshot["zh-HK"]+(l.qty>1?" ×"+l.qty:"")).join("、")}<br>合共 HK$${total} · 櫃檯付款<br><small>單號 ${order.order_id}<br>送去：收銀平板響鈴 → 廚房打印 → WhatsApp 後備（有 POS 嘅店可加 POS adapter）</small><details style="text-align:left;margin-top:10px"><summary>睇開放接駁 payload（webhook / POS 用同一格式）</summary><pre style="white-space:pre-wrap;font-size:11px">${JSON.stringify({order,deliveries},null,1).replace(/</g,"&lt;")}</pre></details>`;
+  $("#result").innerHTML="";lines=[];
+  $("#done").scrollIntoView({behavior:"smooth"});
+}
+
+// text fallback
+$("#textBtn").onclick=()=>{const v=$("#textIn").value.trim();if(v)handle(v)};
+$("#textIn").addEventListener("keydown",e=>{if(e.key==="Enter")$("#textBtn").click()});
+
+// Web Speech API zh-HK
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,listening=false;
+function startListening(){
+  if(!SR){$("#micLabel").textContent="呢部機唔支援語音辨識，請打字落單 👇";$("#textIn").focus();return}
+  if(listening){rec.stop();return}
+  rec=new SR();rec.lang="zh-HK";rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onstart=()=>{listening=true;$("#mic").classList.add("listening");$("#micLabel").textContent="聽緊…講完撳多次，或者等佢自己停"};
+  rec.onresult=e=>{
+    let interim="",final="";
+    for(const r of e.results){ if(r.isFinal)final+=r[0].transcript; else interim+=r[0].transcript; }
+    $("#transcript").textContent="「"+(final||interim)+"」";
+    if(final)handle(final);
+  };
+  rec.onerror=e=>{
+    listening=false;$("#mic").classList.remove("listening");
+    $("#micLabel").textContent=e.error==="not-allowed"?"未俾咪高峰權限，請打字或者開權限再試":"聽唔清楚，再講一次或者打字 👇";
+  };
+  rec.onend=()=>{listening=false;$("#mic").classList.remove("listening");if($("#micLabel").textContent.startsWith("聽緊"))$("#micLabel").textContent="撳一下，講你想食乜"};
+  rec.start();
+}
+$("#mic").onclick=startListening;
+if(!SR)$("#micLabel").textContent="呢部瀏覽器唔支援語音，請打字落單 👇（Chrome 支援語音）";
+</script></body></html>
