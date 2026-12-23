@@ -9,6 +9,8 @@ body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;mar
 .out{opacity:.45}.badge{font-size:11px;background:#fde68a;border-radius:6px;padding:1px 5px}
 .order{background:#fffdf7;border:2px solid #0e7c66;border-radius:18px;padding:16px;margin:0 0 18px}
 .order h2{font-size:22px}.order .demo{background:#fff8ec;border:1px solid #e8a33d;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55}
+.order .wanote{background:#e7f8ee;border:1px solid #25d366;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55}
+#mt-done a.wa-btn{display:block;background:#25d366;color:#06351b;text-align:center;font-weight:700;font-size:18px;padding:15px;border-radius:12px;margin:12px 0;text-decoration:none}
 .order .row{display:flex;gap:8px;margin-top:10px}.order input{flex:1;min-width:0;padding:12px;border:1px solid #ddd6c4;border-radius:10px;font-size:16px}
 .order button{border:0;border-radius:10px;padding:12px 16px;font-size:16px;cursor:pointer;background:#e8f4f0;color:#17302b}
 .order button.pri{background:#0e7c66;color:#fff;font-weight:700}.order button:disabled{opacity:.45;cursor:not-allowed}
@@ -27,7 +29,7 @@ body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;mar
 <section class="order" aria-label="語音或打字落單 Voice or text ordering">
 <h2>🎙 講低你想食乜</h2>
 <div>好似同伙計講咁落單，或者打字都得。Order by voice or text — we read it back before you confirm.</div>
-<p class="demo"><b>示範模式 Demo（未有 hosted 後台）：</b>確認後訂單只會存入呢部機瀏覽器嘅本機收件箱（localStorage），<b>唔會送去餐廳／廚房，唔係真落單</b>。Orders stay on this device only and are not sent to the restaurant.</p>
+<p class="demo"><b>示範模式 Demo（餐廳未填 WhatsApp 收單號碼）：</b>確認後訂單只會存入呢部機瀏覽器嘅本機收件箱（localStorage），<b>唔會送去餐廳／廚房，唔係真落單</b>。Orders stay on this device only and are not sent to the restaurant.</p>
 <button id="mt-mic" class="pri" type="button">🎙 撳一下，講你想食乜</button>
 <div id="mt-status"></div><div id="mt-transcript"></div>
 <div class="row"><input id="mt-text" placeholder="或者打字：例如一碗麵少辣、一杯凍檸茶少甜" enterkeyhint="go"><button id="mt-text-btn" class="pri" type="button">落單</button></div>
@@ -35,7 +37,7 @@ body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;mar
 <div id="mt-result"></div><div id="mt-done"></div>
 </section>
 <h2>海港小館 Harbour Corner</h2><div class="tag">示範餐牌 Demo menu</div><h3>粉麵 Noodles</h3><div class="mi "><div style="flex:1">牛腩麵 Beef Brisket Noodles <small></small></div><div class="price">HK$58</div></div><div class="mi "><div style="flex:1">雲吞麵 Wonton Noodles <small></small></div><div class="price">HK$48</div></div><div class="mi out"><div style="flex:1">是日餐湯 Soup of the Day <span class="badge">售罄 Sold out</span><small></small></div><div class="price">HK$48</div></div><h3>飲品 Drinks</h3><div class="mi "><div style="flex:1">凍檸茶 Iced Lemon Tea <small>少甜、走甜都得</small></div><div class="price">HK$32</div></div><div class="mi "><div style="flex:1">凍奶茶 Iced Milk Tea <small></small></div><div class="price">HK$32</div></div>
-<section class="inbox" aria-label="本機訂單收件箱 Local order inbox">
+<section class="inbox" aria-label="本機訂單紀錄 Local order records">
 <h3>本機訂單收件箱（示範）Local order inbox (demo)</h3>
 <div id="mt-inbox"></div>
 <p style="color:#5c726c;font-size:13px">只顯示呢部機 localStorage 入面嘅示範訂單；換機／清瀏覽器資料就會冇。Demo orders stored on this device only.</p>
@@ -182,41 +184,90 @@ function canConfirm(lines){
   return Array.isArray(lines)&&lines.some(l=>l.status==="matched"&&l.item)
     &&!lines.some(l=>l.status==="uncertain"||l.status==="notfound");
 }
-// Local order inbox (demo): confirmed orders are appended to this device's
-// localStorage only. There is no hosted backend behind this — the order is
-// NOT sent to the restaurant/kitchen. Status says so on every record.
+// Order record + delivery. With a merchant WhatsApp number the confirmed
+// order is handed to WhatsApp as a pre-filled wa.me deep link: the customer
+// still has to press Send in WhatsApp, so status stays
+// "whatsapp_handoff_pending_customer_send" — never claim the restaurant has
+// received it before that. Without a (valid) number the order only goes to
+// this device's localStorage inbox (demo) and status says so on every record.
 const ORDER_INBOX_KEY="menutap-order-inbox-v1";
 function loadInbox(storage){
   try{const v=JSON.parse(storage.getItem(ORDER_INBOX_KEY));return Array.isArray(v)?v:[];}
   catch(e){return[];}
 }
-function submitToInbox(lines,storage,opts){
+// Merchant WhatsApp number -> wa.me digits (country code + number, no "+").
+// A bare 8-digit number is treated as Hong Kong (+852); Macau/other merchants
+// must include their country code (e.g. +853 ...). Anything implausible
+// returns "" so the page falls back to honest demo mode instead of sending
+// an order to a wrong/garbage number.
+function normalizeWhatsappNumber(raw){
+  let d=String(raw||"").replace(/\D/g,"");
+  if(d.startsWith("00"))d=d.slice(2);
+  if(d.length===8)d="852"+d;
+  if(d.length<8||d.length>15||d.startsWith("0"))return "";
+  return d;
+}
+function buildOrder(lines,opts){
   opts=opts||{};
   if(!canConfirm(lines))throw new Error("ORDER_NOT_CONFIRMABLE");
-  if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function")
-    throw new Error("NO_STORAGE");
   const ok=lines.filter(l=>l.item&&l.status==="matched");
-  const order={
-    id:"local-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+  const whatsapp=normalizeWhatsappNumber(opts.whatsapp);
+  return {
+    id:"mt-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
     created_at:opts.now||new Date().toISOString(),
     shop:String(opts.shop||""),table:String(opts.table||""),
     transcript:String(opts.transcript||""),channel:String(opts.channel||"voice_or_text"),
-    status:"local_demo_not_hosted",currency:"HKD",
+    status:whatsapp?"whatsapp_handoff_pending_customer_send":"local_demo_not_hosted",
+    delivery:whatsapp?{channel:"whatsapp_deep_link",to:whatsapp}:{channel:"local_only"},
+    currency:"HKD",
     lines:ok.map(l=>({item_id:l.item.id||null,name:l.item.display||l.item.n,
       qty:l.qty,modifiers:(l.modifiers||[]).slice(),unit_price:l.item.p,
       line_total:Math.round(l.item.p*l.qty*100)/100})),
     excluded_soldout:lines.filter(l=>l.item&&l.status==="soldout").map(l=>l.item.n),
     total:Math.round(ok.reduce((s,l)=>s+l.item.p*l.qty,0)*100)/100,
   };
+}
+function submitToInbox(lines,storage,opts){
+  if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function")
+    throw new Error("NO_STORAGE");
+  const order=buildOrder(lines,opts);
   const inbox=loadInbox(storage);inbox.push(order);
   storage.setItem(ORDER_INBOX_KEY,JSON.stringify(inbox));
   return order;
 }
+// Human-readable order payload the customer sends to the merchant on WhatsApp.
+function whatsappOrderText(order){
+  const rows=["🧾 MenuTap 訂單 Order"];
+  if(order.shop)rows.push("店舖 Shop: "+order.shop);
+  if(order.table)rows.push("枱 Table: "+order.table);
+  rows.push("————————");
+  (order.lines||[]).forEach(l=>{
+    rows.push("• "+l.name+((l.modifiers||[]).length?" "+l.modifiers.join(" "):"")+
+      " ×"+l.qty+" — HK$"+l.line_total+
+      (l.qty>1?" (HK$"+l.unit_price+" × "+l.qty+")":""));
+  });
+  rows.push("————————");
+  rows.push("合共 Total: HK$"+order.total);
+  if((order.excluded_soldout||[]).length)
+    rows.push("（售罄未入單 Sold out, not included: "+order.excluded_soldout.join("、")+"）");
+  rows.push("單號 Order ID: "+order.id);
+  rows.push("時間 Time: "+order.created_at);
+  if(order.transcript)rows.push("客人原話: 「"+order.transcript+"」");
+  rows.push("請餐廳回覆確認，謝謝。Please reply to confirm. 🙏");
+  return rows.join("\n");
+}
+// wa.me deep link with the order pre-filled; "" when no valid merchant number.
+function buildWhatsappOrderUrl(order,rawNumber){
+  const num=normalizeWhatsappNumber(rawNumber);
+  if(!num||!order)return "";
+  return "https://wa.me/"+num+"?text="+encodeURIComponent(whatsappOrderText(order));
+}
 if(typeof module!=="undefined"&&module.exports)
-  Object.assign(module.exports,{merchantMenu,canConfirm,ORDER_INBOX_KEY,loadInbox,submitToInbox});</script>
+  Object.assign(module.exports,{merchantMenu,canConfirm,ORDER_INBOX_KEY,loadInbox,
+    buildOrder,submitToInbox,normalizeWhatsappNumber,whatsappOrderText,buildWhatsappOrderUrl});</script>
 <script>
 "use strict";
-var DATA={"shop":"海港小館 Harbour Corner","cats":[{"name":"粉麵 Noodles","items":[{"n":"牛腩麵 Beef Brisket Noodles","p":58,"out":false,"spicy":false},{"n":"雲吞麵 Wonton Noodles","p":48,"out":false,"spicy":false},{"n":"是日餐湯 Soup of the Day","p":48,"out":true,"spicy":false}]},{"name":"飲品 Drinks","items":[{"n":"凍檸茶 Iced Lemon Tea","p":32,"out":false,"spicy":false},{"n":"凍奶茶 Iced Milk Tea","p":32,"out":false,"spicy":false}]}]};
+var DATA={"shop":"海港小館 Harbour Corner","whatsapp":"","cats":[{"name":"粉麵 Noodles","items":[{"n":"牛腩麵 Beef Brisket Noodles","p":58,"out":false,"spicy":false},{"n":"雲吞麵 Wonton Noodles","p":48,"out":false,"spicy":false},{"n":"是日餐湯 Soup of the Day","p":48,"out":true,"spicy":false}]},{"name":"飲品 Drinks","items":[{"n":"凍檸茶 Iced Lemon Tea","p":32,"out":false,"spicy":false},{"n":"凍奶茶 Iced Milk Tea","p":32,"out":false,"spicy":false}]}]};
 var ITEMS=merchantMenu(DATA.cats);
 var lines=[],lastTranscript="",lastChannel="text";
 function el(id){return document.getElementById(id)}
@@ -250,7 +301,7 @@ function renderLines(){
   });
   if(canConfirm(lines)){
     h+='<div class="mt-readback">🗣 '+esc(readback(lines))+
-      '<div class="row"><button type="button" id="mt-confirm" class="pri">係，確認落單 ✅</button>'+
+      '<div class="row"><button type="button" id="mt-confirm" class="pri">'+(DATA.whatsapp?"係，用 WhatsApp 傳送訂單 ✅":"係，確認落單 ✅")+'</button>'+
       '<button type="button" id="mt-redo">唔係，重講</button></div></div>';
   }else{
     h+='<div class="mt-readback">揀埋／改埋上面未肯定嘅嘢，我先覆單俾你確認；未肯定之前唔會入單。</div>';
@@ -275,27 +326,46 @@ function speakReadback(){
 }
 function confirmOrder(){
   if(!canConfirm(lines))return;
-  var order;
+  var opts={shop:DATA.shop,whatsapp:DATA.whatsapp,table:el("mt-table").value.trim(),transcript:lastTranscript,channel:lastChannel};
+  var order,localSaved=true;
   try{
-    order=submitToInbox(lines,localStorage,{shop:DATA.shop,table:el("mt-table").value.trim(),transcript:lastTranscript,channel:lastChannel});
+    order=submitToInbox(lines,localStorage,opts);
   }catch(e){
-    el("mt-status").textContent="存唔到本機收件箱（瀏覽器儲存可能已滿／被封），訂單冇入到。";
-    return;
+    if(!DATA.whatsapp){
+      el("mt-status").textContent="存唔到本機收件箱（瀏覽器儲存可能已滿／被封），訂單冇入到。";
+      return;
+    }
+    // Local copy failed but WhatsApp delivery must not be blocked by it.
+    order=buildOrder(lines,opts);localSaved=false;
   }
   var items=order.lines.map(function(l){return esc(l.name)+(l.modifiers.length?" "+esc(l.modifiers.join(" ")):"")+(l.qty>1?" ×"+l.qty:"")}).join("、");
   var done=el("mt-done");done.style.display="block";
-  done.innerHTML="✅ 已存入本機收件箱（示範，唔係真落單）<br>"+items+"<br>合共 "+money(order.total)+
-    (order.table?" · 枱 "+esc(order.table):"")+"<br><small>單號 "+esc(order.id)+" · 狀態 "+esc(order.status)+
-    "<br>訂單只喺呢部機，未送去餐廳／廚房。Saved on this device only — not sent to the restaurant.</small>";
+  var waUrl=buildWhatsappOrderUrl(order,DATA.whatsapp);
+  if(waUrl){
+    done.innerHTML="📲 最後一步：開 WhatsApp 撳「傳送」，餐廳先收到訂單。<br>"+items+"<br>合共 "+money(order.total)+
+      (order.table?" · 枱 "+esc(order.table):"")+
+      '<a class="wa-btn" id="mt-wa-send" href="'+esc(waUrl)+'" target="_blank" rel="noopener">開 WhatsApp 傳送訂單俾餐廳</a>'+
+      "<small>單號 "+esc(order.id)+" · 狀態 "+esc(order.status)+
+      "<br>如果 WhatsApp 已自動打開，喺嗰邊撳「傳送」就得，唔使再撳上面。未撳傳送之前，餐廳未收到訂單"+
+      (localSaved?"；本機亦存咗一份紀錄。":"；本機紀錄存唔到，但 WhatsApp 傳送照常。")+
+      "<br>Not received until you press Send in WhatsApp.</small>";
+  }else{
+    done.innerHTML="✅ 已存入本機收件箱（示範，唔係真落單）<br>"+items+"<br>合共 "+money(order.total)+
+      (order.table?" · 枱 "+esc(order.table):"")+"<br><small>單號 "+esc(order.id)+" · 狀態 "+esc(order.status)+
+      "<br>訂單只喺呢部機，未送去餐廳／廚房。Saved on this device only — not sent to the restaurant.</small>";
+  }
   lines=[];el("mt-result").innerHTML="";el("mt-text").value="";
   renderInbox();
   done.scrollIntoView({behavior:"smooth",block:"nearest"});
+  if(waUrl&&typeof window.open==="function"){
+    try{window.open(waUrl,"_blank")}catch(e){}
+  }
 }
 function renderInbox(){
   var inbox=[];
   try{inbox=loadInbox(localStorage)}catch(e){inbox=[]}
   var box=el("mt-inbox");
-  if(!inbox.length){box.innerHTML='<div class="ord">暫時冇示範訂單。No demo orders yet.</div>';return}
+  if(!inbox.length){box.innerHTML='<div class="ord">'+(DATA.whatsapp?"暫時冇本機訂單紀錄。No local order copies yet.":"暫時冇示範訂單。No demo orders yet.")+'</div>';return}
   var h='<div class="ord"><b>共 '+inbox.length+' 張</b>（顯示最近 10 張）</div>';
   inbox.slice(-10).reverse().forEach(function(o){
     var items=(o.lines||[]).map(function(l){return esc(l.name)+(l.qty>1?" ×"+l.qty:"")}).join("、");
@@ -307,7 +377,7 @@ function renderInbox(){
 el("mt-text-btn").onclick=function(){var v=el("mt-text").value.trim();if(v)handle(v,"text")};
 el("mt-text").addEventListener("keydown",function(e){if(e.key==="Enter")el("mt-text-btn").click()});
 el("mt-clear").onclick=function(){
-  if(confirm("清除呢部機入面嘅示範訂單？Clear local demo orders on this device?")){
+  if(confirm(DATA.whatsapp?"清除呢部機入面嘅本機訂單紀錄？Clear local order copies on this device?":"清除呢部機入面嘅示範訂單？Clear local demo orders on this device?")){
     try{localStorage.removeItem(ORDER_INBOX_KEY)}catch(e){}
     renderInbox();
   }

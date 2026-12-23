@@ -6,7 +6,7 @@
 - `voice-match.js` — 純配對邏輯（Node/瀏覽器共用），連 `merchantMenu(cats)`、
   `canConfirm(lines)`、本機收件箱 `submitToInbox/loadInbox`
 - `test-voice-match.js` — 14 tests, all pass (`node test-voice-match.js`)
-- `test-generated-menu.js` — 11 tests：生成客人頁嵌入、覆單/確認閘、本機收件箱
+- `test-generated-menu.js` — 19 tests：生成客人頁嵌入、覆單/確認閘、本機收件箱、WhatsApp 號碼/payload/wa.me/fallback
 - `demo-template.html` — demo 模板，`__LOGIC__` 會被 voice-match.js 取代生成單檔
 
 ## 功能
@@ -23,12 +23,20 @@
   `canConfirm` 閘（唔肯定／冇呢樣唔入得單；售罄唔計入覆單同總數），
   確認後入**本機收件箱**（`localStorage` `menutap-order-inbox-v1`，
   狀態 `local_demo_not_hosted`），同頁顯示最近訂單。
-- 頁面同 builder 都有老實標籤：未有 hosted 後台，訂單只喺客人部機，
-  唔會送去餐廳／廚房，唔係真落單。範例：`../customer-menu-demo.html`。
+- **WhatsApp 真收單（2026-12-23）**：builder 第一步填餐廳 WhatsApp 號碼
+  （香港 8 位自動 +852，澳門要 +853；格式唔啱唔會亂估），號碼正規化後
+  嵌入客人頁 `DATA.whatsapp`。客人覆單確認後開 `wa.me` deep link，
+  訂單（枱號/菜式/修飾詞/數量/價錢/總數/單號/時間/原話）自動填好；
+  客人要喺 WhatsApp 撳「傳送」餐廳先收到，狀態
+  `whatsapp_handoff_pending_customer_send`，頁面老實寫明未撳傳送餐廳未收到。
+  本機 `localStorage` 只係副本，副本存唔到都唔阻 WhatsApp 傳送。
+- **冇號碼／號碼唔啱 = 誠實示範 fallback**：頁面同 builder 都有標籤，
+  訂單只喺客人部機，唔會送去餐廳／廚房，唔係真落單。
+  範例：`../customer-menu-demo.html`。
 - 邏輯喺 builder 以 `#voice-logic` 原文嵌入 `voice-match.js`，test 會捉 drift。
 
 ## 未做 / 下一步
-- 真入單後端（hosted inbox／廚房／POS）— 而家只係本機示範，冇送去廚房/POS
+- Hosted inbox／廚房／POS 後端 — 而家真收單靠 WhatsApp deep link（客人撳傳送），未有自動入廚房/POS
 - iPhone Safari 語音辨識支援差 — 真產品可能要後端 ASR（成本/私隱要 Stone 批）
 - 用真餐廳餐牌 + 真人廣東話測試準確度
 

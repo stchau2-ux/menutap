@@ -137,35 +137,84 @@ function canConfirm(lines){
   return Array.isArray(lines)&&lines.some(l=>l.status==="matched"&&l.item)
     &&!lines.some(l=>l.status==="uncertain"||l.status==="notfound");
 }
-// Local order inbox (demo): confirmed orders are appended to this device's
-// localStorage only. There is no hosted backend behind this — the order is
-// NOT sent to the restaurant/kitchen. Status says so on every record.
+// Order record + delivery. With a merchant WhatsApp number the confirmed
+// order is handed to WhatsApp as a pre-filled wa.me deep link: the customer
+// still has to press Send in WhatsApp, so status stays
+// "whatsapp_handoff_pending_customer_send" — never claim the restaurant has
+// received it before that. Without a (valid) number the order only goes to
+// this device's localStorage inbox (demo) and status says so on every record.
 const ORDER_INBOX_KEY="menutap-order-inbox-v1";
 function loadInbox(storage){
   try{const v=JSON.parse(storage.getItem(ORDER_INBOX_KEY));return Array.isArray(v)?v:[];}
   catch(e){return[];}
 }
-function submitToInbox(lines,storage,opts){
+// Merchant WhatsApp number -> wa.me digits (country code + number, no "+").
+// A bare 8-digit number is treated as Hong Kong (+852); Macau/other merchants
+// must include their country code (e.g. +853 ...). Anything implausible
+// returns "" so the page falls back to honest demo mode instead of sending
+// an order to a wrong/garbage number.
+function normalizeWhatsappNumber(raw){
+  let d=String(raw||"").replace(/\D/g,"");
+  if(d.startsWith("00"))d=d.slice(2);
+  if(d.length===8)d="852"+d;
+  if(d.length<8||d.length>15||d.startsWith("0"))return "";
+  return d;
+}
+function buildOrder(lines,opts){
   opts=opts||{};
   if(!canConfirm(lines))throw new Error("ORDER_NOT_CONFIRMABLE");
-  if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function")
-    throw new Error("NO_STORAGE");
   const ok=lines.filter(l=>l.item&&l.status==="matched");
-  const order={
-    id:"local-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
+  const whatsapp=normalizeWhatsappNumber(opts.whatsapp);
+  return {
+    id:"mt-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2,8),
     created_at:opts.now||new Date().toISOString(),
     shop:String(opts.shop||""),table:String(opts.table||""),
     transcript:String(opts.transcript||""),channel:String(opts.channel||"voice_or_text"),
-    status:"local_demo_not_hosted",currency:"HKD",
+    status:whatsapp?"whatsapp_handoff_pending_customer_send":"local_demo_not_hosted",
+    delivery:whatsapp?{channel:"whatsapp_deep_link",to:whatsapp}:{channel:"local_only"},
+    currency:"HKD",
     lines:ok.map(l=>({item_id:l.item.id||null,name:l.item.display||l.item.n,
       qty:l.qty,modifiers:(l.modifiers||[]).slice(),unit_price:l.item.p,
       line_total:Math.round(l.item.p*l.qty*100)/100})),
     excluded_soldout:lines.filter(l=>l.item&&l.status==="soldout").map(l=>l.item.n),
     total:Math.round(ok.reduce((s,l)=>s+l.item.p*l.qty,0)*100)/100,
   };
+}
+function submitToInbox(lines,storage,opts){
+  if(!storage||typeof storage.getItem!=="function"||typeof storage.setItem!=="function")
+    throw new Error("NO_STORAGE");
+  const order=buildOrder(lines,opts);
   const inbox=loadInbox(storage);inbox.push(order);
   storage.setItem(ORDER_INBOX_KEY,JSON.stringify(inbox));
   return order;
 }
+// Human-readable order payload the customer sends to the merchant on WhatsApp.
+function whatsappOrderText(order){
+  const rows=["🧾 MenuTap 訂單 Order"];
+  if(order.shop)rows.push("店舖 Shop: "+order.shop);
+  if(order.table)rows.push("枱 Table: "+order.table);
+  rows.push("————————");
+  (order.lines||[]).forEach(l=>{
+    rows.push("• "+l.name+((l.modifiers||[]).length?" "+l.modifiers.join(" "):"")+
+      " ×"+l.qty+" — HK$"+l.line_total+
+      (l.qty>1?" (HK$"+l.unit_price+" × "+l.qty+")":""));
+  });
+  rows.push("————————");
+  rows.push("合共 Total: HK$"+order.total);
+  if((order.excluded_soldout||[]).length)
+    rows.push("（售罄未入單 Sold out, not included: "+order.excluded_soldout.join("、")+"）");
+  rows.push("單號 Order ID: "+order.id);
+  rows.push("時間 Time: "+order.created_at);
+  if(order.transcript)rows.push("客人原話: 「"+order.transcript+"」");
+  rows.push("請餐廳回覆確認，謝謝。Please reply to confirm. 🙏");
+  return rows.join("\n");
+}
+// wa.me deep link with the order pre-filled; "" when no valid merchant number.
+function buildWhatsappOrderUrl(order,rawNumber){
+  const num=normalizeWhatsappNumber(rawNumber);
+  if(!num||!order)return "";
+  return "https://wa.me/"+num+"?text="+encodeURIComponent(whatsappOrderText(order));
+}
 if(typeof module!=="undefined"&&module.exports)
-  Object.assign(module.exports,{merchantMenu,canConfirm,ORDER_INBOX_KEY,loadInbox,submitToInbox});
+  Object.assign(module.exports,{merchantMenu,canConfirm,ORDER_INBOX_KEY,loadInbox,
+    buildOrder,submitToInbox,normalizeWhatsappNumber,whatsappOrderText,buildWhatsappOrderUrl});
