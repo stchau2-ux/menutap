@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>絲襪奶茶 — 一杯香港 | Scroll Studio Demo</title>
+<style>
+*{margin:0;box-sizing:border-box}body{font-family:"Noto Serif TC",serif;background:#14100c;color:#f3e9d7;overflow-x:hidden}
+section{min-height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:8vh 6vw;position:relative}
+h1{font-size:clamp(3rem,11vw,8rem);letter-spacing:.15em;line-height:1.1}h2{font-size:clamp(2rem,7vw,4.5rem);letter-spacing:.2em}
+p{font-family:sans-serif;opacity:.75;max-width:34em;line-height:2;margin-top:1.5rem}.small{letter-spacing:.5em;font-size:.8rem;color:#c9a24b}
+.reveal{opacity:0;transform:translateY(60px);transition:all 1.1s cubic-bezier(.2,.7,.2,1)}.reveal.on{opacity:1;transform:none}
+.cup{width:min(46vw,300px);height:min(34vw,220px);margin:3rem auto;position:relative}
+.tea{position:absolute;inset:0;background:linear-gradient(#d98e4a,#8a4b1d);border-radius:12px 12px 90px 90px;box-shadow:0 40px 80px #0009}
+.tea:before{content:"";position:absolute;top:-14px;left:4%;right:4%;height:28px;background:#eab678;border-radius:50%}
+.steam{position:absolute;top:-90px;width:8px;height:70px;border-radius:50%;background:linear-gradient(transparent,#fff8,transparent);filter:blur(4px);animation:s 3s infinite}
+@keyframes s{50%{transform:translateY(-18px) scaleY(1.2);opacity:.4}}
+.leaf{font-size:5rem;animation:f 5s ease-in-out infinite}@keyframes f{50%{transform:translateY(-24px) rotate(8deg)}}
+.pour{width:6px;height:0;background:linear-gradient(#eab678,#8a4b1d);margin:2rem auto;transition:height 1.6s}.on .pour{height:180px}
+.price{font-family:sans-serif;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));width:min(960px,92vw);margin-top:3rem}
+.card{border:1px solid #c9a24b66;padding:2rem;border-radius:16px;background:#ffffff08}.card b{font-size:2rem;color:#c9a24b}
+a{color:#14100c;background:#c9a24b;padding:1rem 2.4rem;border-radius:99px;text-decoration:none;font-family:sans-serif;font-weight:700}
+.progress{position:fixed;top:0;left:0;height:3px;background:#c9a24b;z-index:9}
+</style></head><body><div class="progress" id="pr"></div>
+<section><div class="small reveal">HONG KONG · SINCE 1952</div><h1 class="reveal">絲襪<br>奶茶</h1><p class="reveal">碌落去，睇一杯香港點樣沖成。</p></section>
+<section><div class="leaf reveal">🍃</div><h2 class="reveal">選茶</h2><p class="reveal">粗茶、幼茶、茶膽。三種茶葉，黃金比例，係茶記嘅秘密。</p></section>
+<section><h2 class="reveal">撞茶</h2><div class="pour"></div><p class="reveal">滾水高沖，拉茶八次。茶香唔係沖出嚟，係撞出嚟。</p></section>
+<section><h2 class="reveal">加奶</h2><div class="cup reveal"><div class="steam" style="left:35%"></div><div class="steam" style="left:55%;animation-delay:1s"></div><div class="tea"></div></div><p class="reveal">淡奶落杯，茶色由深轉金。唔加糖，先飲到真味。</p></section>
+<section><h2 class="reveal">上枱</h2><p class="reveal">三分鐘，一杯香港。呢個唔係餐牌，係一個故事——你間舖，都值得咁樣被睇見。</p></section>
+<section><div class="small">SCROLL STUDIO HK</div><h2>我哋幫品牌<br>將產品變故事</h2>
+<div class="price">
+<div class="card"><h3>Reel 短片</h3><b>HK$1,980</b><p>15–30秒產品故事片<br>IG / Facebook 用</p></div>
+<div class="card"><h3>Scroll 故事站</h3><b>HK$4,980</b><p>一頁沉浸式網站<br>手機優先 · 7日交付</p></div>
+<div class="card"><h3>全套</h3><b>HK$5,980</b><p>故事站 + Reel + 封面圖<br>首批創始價</p></div></div>
+<p>餐廳 · 化妝師 · 小店 · 產品品牌</p><br><a href="https://www.instagram.com/menutap.hk.official/">DM「故事」查詢</a></section>
+<script>
+let io=new IntersectionObserver(e=>e.forEach(x=>x.isIntersecting&&x.target.classList.add('on')),{threshold:.35});
+document.querySelectorAll('.reveal,section').forEach(el=>io.observe(el));
+addEventListener('scroll',()=>{let h=document.documentElement;pr.style.width=(h.scrollTop/(h.scrollHeight-innerHeight)*100)+'%'});
+</script></body></html>
