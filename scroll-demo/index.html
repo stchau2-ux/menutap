@@ -27,7 +27,7 @@ body{background:var(--bg);color:var(--ink);font-family:var(--serif);overflow-x:h
 #brand{position:fixed;top:20px;left:24px;z-index:90;font-family:var(--sans);font-size:11px;letter-spacing:.42em;text-transform:uppercase;mix-blend-mode:difference}
 #brand b{color:var(--amber2);font-weight:600}
 #rail{position:fixed;right:22px;top:50%;transform:translateY(-50%);z-index:90;display:flex;flex-direction:column;gap:18px;font-family:var(--sans)}
-#rail a{display:flex;align-items:center;gap:10px;flex-direction:row-reverse;text-decoration:none;color:var(--ink);font-size:10px;letter-spacing:.3em;opacity:.45;transition:opacity .4s}
+#rail a{display:flex;align-items:center;gap:10px;flex-direction:row-reverse;text-decoration:none;color:var(--ink);font-size:12px;letter-spacing:.3em;opacity:.75;transition:opacity .4s}
 #rail a i{width:22px;height:1px;background:currentColor;display:block;transition:width .4s,background .4s}
 #rail a.on{opacity:1;color:var(--amber2)}
 #rail a.on i{width:40px;background:var(--amber)}
@@ -39,8 +39,8 @@ body{background:var(--bg);color:var(--ink);font-family:var(--serif);overflow-x:h
 /* ---------- cinematic scenes ---------- */
 .scene{height:280vh;position:relative}
 .scene.short{height:220vh}
-.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000}
-.frame{position:absolute;inset:0;overflow:hidden;will-change:clip-path}
+.stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:#000;padding:16px}
+.frame{position:absolute;inset:-16px;overflow:hidden;will-change:clip-path}
 .img{position:absolute;inset:-9% 0;background-size:cover;background-position:center;will-change:transform,filter}
 .shade{position:absolute;inset:0;background:
   linear-gradient(90deg,rgba(5,2,0,.72),transparent 55%),
@@ -50,12 +50,12 @@ body{background:var(--bg);color:var(--ink);font-family:var(--serif);overflow-x:h
   linear-gradient(270deg,rgba(5,2,0,.72),transparent 55%),
   linear-gradient(180deg,rgba(5,2,0,.5),transparent 26%,transparent 52%,rgba(5,2,0,.82)),
   radial-gradient(ellipse at 50% 42%,transparent 42%,rgba(5,2,0,.5) 100%)}
-.bar-t,.bar-b{position:absolute;left:0;right:0;height:7vh;background:#000;z-index:5;will-change:transform}
-.bar-t{top:0}.bar-b{bottom:0}
-.word{position:absolute;top:13vh;left:0;z-index:3;font-size:clamp(90px,17vw,250px);font-style:italic;font-weight:700;letter-spacing:.02em;line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(246,234,211,.34);will-change:transform;pointer-events:none}
+.bar-t,.bar-b{position:absolute;left:-16px;right:-16px;height:7vh;background:#000;z-index:5;will-change:transform}
+.bar-t{top:-16px}.bar-b{bottom:-16px}
+.word{position:absolute;top:calc(13vh - 16px);left:calc(2.5vw - 16px);z-index:3;font-size:clamp(90px,17vw,250px);font-style:italic;font-weight:700;letter-spacing:.02em;line-height:1;white-space:nowrap;color:transparent;-webkit-text-stroke:1px rgba(246,234,211,.34);will-change:transform;pointer-events:none}
 .num{position:absolute;z-index:4;font-size:clamp(64px,9vw,124px);font-style:italic;line-height:1;color:transparent;-webkit-text-stroke:1px rgba(233,168,62,.75);will-change:transform,opacity}
-.copy{position:absolute;z-index:6;bottom:12vh;left:7vw;max-width:min(680px,86vw);will-change:transform,opacity}
-.copy.right{left:auto;right:7vw;text-align:right}
+.copy{position:absolute;z-index:6;bottom:calc(12vh - 16px);left:calc(7vw - 16px);max-width:min(680px,86vw);will-change:transform,opacity}
+.copy.right{left:auto;right:calc(7vw - 16px);text-align:right}
 .copy.center{left:50%;transform:translateX(-50%);text-align:center;width:min(760px,90vw);max-width:none}
 .kicker{font-family:var(--sans);font-size:11px;letter-spacing:.55em;text-transform:uppercase;color:var(--amber);margin-bottom:20px;display:flex;align-items:center;gap:14px}
 .kicker::before{content:"";width:44px;height:1px;background:var(--amber)}
@@ -83,11 +83,11 @@ section.plain{position:relative;background:linear-gradient(180deg,#0a0502,#140a0
 .lead-sub{margin-top:24px;font-family:var(--sans);font-weight:300;font-size:clamp(15px,1.8vw,18px);line-height:2;opacity:.88;max-width:640px}
 .showcase{display:grid;grid-template-columns:minmax(260px,360px) 1fr;gap:clamp(36px,6vw,84px);margin-top:10vh;align-items:center}
 .phone{width:min(340px,78vw);aspect-ratio:9/18.6;margin:0 auto;border:1px solid rgba(233,168,62,.5);border-radius:42px;padding:11px;background:#050201;box-shadow:0 50px 110px rgba(0,0,0,.75),0 0 0 6px rgba(233,168,62,.06);transform:rotate(-2.5deg)}
-.phone .scr{height:100%;border-radius:33px;overflow:hidden;position:relative;background:var(--swirl) center/cover}
+.phone .scr{height:100%;border-radius:33px;overflow:hidden;position:relative;background:var(--swirl) center/cover;padding:12px}
 .phone .scr::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,2,0,.35),transparent 35%,transparent 55%,rgba(5,2,0,.85))}
-.phone .notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:96px;height:22px;border-radius:12px;background:#050201;z-index:3}
-.phone .cap{position:absolute;left:22px;right:22px;bottom:26px;z-index:2}
-.phone .cap small{font-family:var(--sans);font-size:10px;letter-spacing:.45em;color:var(--amber2);text-transform:uppercase}
+.phone .notch{position:absolute;top:-2px;left:50%;transform:translateX(-50%);width:96px;height:22px;border-radius:12px;background:#050201;z-index:3}
+.phone .cap{position:absolute;left:10px;right:10px;bottom:14px;z-index:2}
+.phone .cap small{font-family:var(--sans);font-size:12px;letter-spacing:.45em;color:var(--amber2);text-transform:uppercase}
 .phone .cap div{font-size:30px;line-height:1.25;margin-top:8px}
 .phone .cap p{font-family:var(--sans);font-size:12px;font-weight:300;line-height:1.8;opacity:.9;margin-top:8px}
 .notes{display:flex;flex-direction:column}
@@ -99,7 +99,7 @@ section.plain{position:relative;background:linear-gradient(180deg,#0a0502,#140a0
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin-top:9vh}
 .card{border:1px solid rgba(246,234,211,.16);padding:28px 24px;background:rgba(246,234,211,.03);transition:border-color .35s,transform .35s,background .35s}
 .card:hover{border-color:rgba(233,168,62,.7);transform:translateY(-5px);background:rgba(233,168,62,.05)}
-.card .ic{font-family:var(--sans);font-size:10px;letter-spacing:.4em;color:var(--amber);text-transform:uppercase}
+.card .ic{font-family:var(--sans);font-size:12px;letter-spacing:.4em;color:var(--amber);text-transform:uppercase}
 .card h3{font-size:22px;margin:14px 0 10px;font-weight:600}
 .card p{font-family:var(--sans);font-weight:300;font-size:14px;line-height:1.9;opacity:.86}
 .process{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0;margin-top:9vh;border-top:1px solid rgba(246,234,211,.16)}
@@ -114,7 +114,7 @@ section.plain{position:relative;background:linear-gradient(180deg,#0a0502,#140a0
 .tier{border:1px solid rgba(246,234,211,.2);padding:36px 30px;background:rgba(246,234,211,.025);display:flex;flex-direction:column;transition:transform .35s,border-color .35s}
 .tier:hover{transform:translateY(-6px);border-color:rgba(233,168,62,.65)}
 .tier.hot{border-color:var(--amber);background:linear-gradient(180deg,rgba(233,168,62,.13),rgba(233,168,62,.03));position:relative}
-.tier .tag{position:absolute;top:-13px;left:26px;background:var(--amber);color:#1a0d02;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.3em;padding:6px 12px}
+.tier .tag{position:absolute;top:-13px;left:26px;background:var(--amber);color:#1a0d02;font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.3em;padding:6px 12px}
 .tier .name{font-family:var(--sans);font-size:12px;letter-spacing:.42em;text-transform:uppercase;opacity:.85}
 .tier .amt{font-size:clamp(40px,4.6vw,54px);margin:18px 0 4px;color:var(--amber2)}
 .tier .amt small{font-size:15px;font-family:var(--sans);letter-spacing:.15em;opacity:.8}
@@ -138,7 +138,7 @@ footer{padding:34px 7vw 44px;border-top:1px solid rgba(246,234,211,.14);display:
 
 /* v3: taste/impeccable pass — distill, typeset, bolder, polish, harden */
 #hero .copy{opacity:1}
-.vert{position:absolute;left:26px;top:20vh;z-index:6;writing-mode:vertical-rl;font-size:13px;letter-spacing:.62em;color:rgba(246,234,211,.78);border-left:1px solid rgba(233,168,62,.55);padding-left:14px}
+.vert{position:absolute;left:10px;top:calc(20vh - 16px);z-index:6;writing-mode:vertical-rl;font-size:13px;letter-spacing:.62em;color:rgba(246,234,211,.78);border-left:1px solid rgba(233,168,62,.55);padding-left:14px}
 .vert b{color:var(--amber2);font-weight:600}
 .spec{margin-top:9vh;border-top:2px solid rgba(246,234,211,.85)}
 .spec .row{display:grid;grid-template-columns:190px 1fr auto;gap:28px;align-items:baseline;padding:26px 4px;border-bottom:1px solid rgba(246,234,211,.18)}
@@ -155,7 +155,7 @@ footer{padding:34px 7vw 44px;border-top:1px solid rgba(246,234,211,.14);display:
 .prow .pamt small{font-size:14px;font-family:var(--sans);letter-spacing:.12em;opacity:.85}
 .prow .cta{margin-top:0;white-space:nowrap}
 .prow.hot .cta{background:var(--amber);color:#1a0d02;font-weight:700}
-.prow .flag{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.32em;color:#1a0d02;background:var(--amber);padding:5px 10px;display:inline-block;margin-bottom:12px}
+.prow .flag{font-family:var(--sans);font-size:12px;font-weight:700;letter-spacing:.32em;color:#1a0d02;background:var(--amber);padding:5px 10px;display:inline-block;margin-bottom:12px}
 a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
 @media(max-width:820px){
  .vert{display:none}
@@ -165,7 +165,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
  .prow.hot{padding-left:16px;padding-right:16px}
  .prow .cta{justify-self:start}
  #cue{bottom:18px}
- .copy{bottom:15vh}
+ .copy{bottom:calc(15vh - 16px)}
  .kicker{font-size:10px;letter-spacing:.34em;white-space:nowrap}
  .kicker::before{width:26px}
 }
@@ -174,9 +174,9 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
 @media(max-width:820px){
   #rail{display:none}
   .showcase{grid-template-columns:1fr}
-  .copy{bottom:13vh;left:6vw;right:6vw;max-width:none}
-  .copy.right{right:6vw}
-  .word{top:15vh}
+  .copy{bottom:calc(13vh - 16px);left:calc(6vw - 16px);right:calc(6vw - 16px);max-width:none}
+  .copy.right{right:calc(6vw - 16px)}
+  .word{top:calc(15vh - 16px)}
   .num{top:11vh!important}
   section.plain{padding:12vh 6vw}
 }
@@ -211,8 +211,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
     <div class="word" data-word>MILK TEA</div><div class="vert" aria-hidden="true">茶餐廳美學 · <b>絲襪奶茶</b> · 香港</div>
     <div class="bar-t" data-bart></div><div class="bar-b" data-barb></div>
     <div class="copy" data-copy>
-      <div class="kicker">Hong Kong · Cha Chaan Teng</div>
-      <h1><span class="line"><span>一杯奶茶</span></span><span class="line"><span class="amber">嘅誕生</span></span></h1>
+            <h1><span class="line"><span>一杯奶茶</span></span><span class="line"><span class="amber">嘅誕生</span></span></h1>
       <p class="sub">唔使講大道理。碌落去，<br>你就會聞到茶香。</p>
       <div class="meta"><span>Scroll <b>Story</b></span><span>手機優先</span><span>7 日交付</span></div>
     </div>
@@ -230,8 +229,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
     <div class="num" data-num style="top:14vh;left:7vw">01</div>
     <div class="bar-t" data-bart></div><div class="bar-b" data-barb></div>
     <div class="copy right" data-copy>
-      <div class="kicker">The Leaves</div>
-      <h2><span class="line"><span>幾種茶葉</span></span><span class="line"><span class="amber">一壺滾水</span></span></h2>
+            <h2><span class="line"><span>幾種茶葉</span></span><span class="line"><span class="amber">一壺滾水</span></span></h2>
       <p class="sub">粗茶打底，幼茶提香。<br>水一滾，成間茶餐廳都醒晒。</p>
     </div>
   </div>
@@ -248,8 +246,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
     <div class="num" data-num style="top:14vh;right:7vw">02</div>
     <div class="bar-t" data-bart></div><div class="bar-b" data-barb></div>
     <div class="copy" data-copy>
-      <div class="kicker">The Swirl</div>
-      <h2><span class="line"><span>淡奶入茶</span></span><span class="line"><span class="amber">雲霧初起</span></span></h2>
+            <h2><span class="line"><span>淡奶入茶</span></span><span class="line"><span class="amber">雲霧初起</span></span></h2>
       <p class="sub">唔攪，唔急。<br>等佢自己旋轉、融合、變色——<br>呢一秒，客人已經停低咗隻手指。</p>
     </div>
   </div>
@@ -266,8 +263,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
     <div class="num" data-num style="top:14vh;right:7vw">03</div>
     <div class="bar-t" data-bart></div><div class="bar-b" data-barb></div>
     <div class="copy center" data-copy>
-      <div class="kicker">The Pour</div>
-      <h2><span class="line"><span>撞茶、拉高、<span class="amber">上枱</span></span></span></h2>
+            <h2><span class="line"><span>撞茶、拉高、<span class="amber">上枱</span></span></span></h2>
       <p class="sub">絲襪袋一拉，茶身滑到反光。<br>客人未飲，已經想影相、想落單。</p>
     </div>
   </div>
@@ -276,8 +272,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
 <!-- TANGIBLE -->
 <section class="plain" id="offer">
   <div class="wrap">
-    <div class="eyebrow reveal">What You Actually Get</div>
-    <h2 class="lead reveal">唔係一張靚相。<br>係一條俾客人<span class="amber">碌完、記住、落單</span>嘅路徑。</h2>
+        <h2 class="lead reveal">唔係一張靚相。<br>係一條俾客人<span class="amber">碌完、記住、落單</span>嘅路徑。</h2>
     <p class="lead-sub reveal">你啱啱碌完嘅，就係成品嘅形狀：全屏電影感畫面、逐幕推進嘅故事、最後一碌就係價錢同落單掣。換上你嘅產品、你嘅招牌菜、你嘅工藝——同一套打法。</p>
 
     <div class="showcase">
@@ -309,8 +304,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
 <!-- PRICING -->
 <section class="plain" id="pricing">
   <div class="wrap">
-    <div class="eyebrow reveal">Pricing · 創始價</div>
-    <h2 class="lead reveal">你嘅產品，<span class="amber">都值得咁樣賣。</span></h2>
+        <h2 class="lead reveal">你嘅產品，<span class="amber">都值得咁樣賣。</span></h2>
     <div class="plist">
       <div class="prow reveal"><div><div class="pname">Reel 短片<small>一條 9:16 電影感產品片，大字幕、節奏剪接，IG / Facebook 即出。啱新品推出、試水溫。</small></div></div><div class="pamt"><small>HK$</small>1,980</div><a class="cta" href="https://www.instagram.com/menutap.hk.official/" target="_blank" rel="noopener">DM「Reel」</a></div>
       <div class="prow hot reveal"><div><span class="flag">最受歡迎</span><div class="pname">Scroll 故事站<small>就係你啱啱碌完呢一種：5 幕電影感故事、手機優先、文案排版價錢頁全包，一條連結放 IG bio / QR。7 日交付。</small></div></div><div class="pamt"><small>HK$</small>4,980</div><a class="cta" href="https://www.instagram.com/menutap.hk.official/" target="_blank" rel="noopener">DM「故事」開始</a></div>
@@ -321,8 +315,7 @@ a:focus-visible{outline:2px solid var(--amber2);outline-offset:4px}
 </section>
 
 <section class="final">
-  <div class="eyebrow reveal">Your Turn</div>
-  <h2 class="reveal">下一杯，<br>輪到你嘅產品。</h2>
+    <h2 class="reveal">下一杯，<br>輪到你嘅產品。</h2>
   <a class="cta reveal" href="https://www.instagram.com/menutap.hk.official/" target="_blank" rel="noopener">DM「故事」開始 →</a>
 </section>
 <footer><span>Scroll Studio · Hong Kong</span><span>Demo — 奶茶故事站</span></footer>

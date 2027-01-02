@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>海港小館 Harbour Corner 餐牌 Menu</title><style>
-body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;background:#f4f1e8;color:#17302b}
+body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;margin:0;background:#ffffff;color:#17302b}
 .wrap{max-width:640px;margin:auto;padding:20px 16px 48px}h2{margin:4px 0;font-size:28px}
 .tag{color:#5c726c}h3{color:#0e7c66;margin:22px 0 6px}
 .mi{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px dotted #ddd6c4}
 .mi small{display:block;color:#5c726c}.price{font-weight:700;white-space:nowrap}.mi img{width:72px;height:72px;object-fit:cover;border-radius:12px;flex:0 0 auto}
-.out{opacity:.45}.badge{font-size:11px;background:#fde68a;border-radius:6px;padding:1px 5px}
+.out{opacity:.68}.badge{font-size:11px;background:#fde68a;border-radius:6px;padding:1px 5px}
 .order{background:#fffdf7;border:2px solid #0e7c66;border-radius:18px;padding:16px;margin:0 0 18px}
 .order h2{font-size:22px}.order .demo{background:#fff8ec;border:1px solid #e8a33d;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55}
 .order .wanote{background:#e7f8ee;border:1px solid #25d366;border-radius:10px;padding:9px 11px;font-size:13px;line-height:1.55}
@@ -32,8 +32,8 @@ body{font-family:-apple-system,"PingFang TC","Microsoft JhengHei",sans-serif;mar
 <p class="demo"><b>示範模式 Demo（餐廳未填 WhatsApp 收單號碼）：</b>確認後訂單只會存入呢部機瀏覽器嘅本機收件箱（localStorage），<b>唔會送去餐廳／廚房，唔係真落單</b>。Orders stay on this device only and are not sent to the restaurant.</p>
 <button id="mt-mic" class="pri" type="button">🎙 撳一下，講你想食乜</button>
 <div id="mt-status"></div><div id="mt-transcript"></div>
-<div class="row"><input id="mt-text" placeholder="或者打字：例如一碗麵少辣、一杯凍檸茶少甜" enterkeyhint="go"><button id="mt-text-btn" class="pri" type="button">落單</button></div>
-<div class="row"><input id="mt-table" placeholder="枱號 Table（可留空 optional）"></div>
+<div class="row"><input id="mt-text" aria-label="打字落單 Order by text" placeholder="或者打字：例如一碗麵少辣、一杯凍檸茶少甜" enterkeyhint="go"><button id="mt-text-btn" class="pri" type="button">落單</button></div>
+<div class="row"><input id="mt-table" aria-label="枱號 Table" placeholder="枱號 Table（可留空 optional）"></div>
 <div id="mt-result"></div><div id="mt-done"></div>
 </section>
 <h2>海港小館 Harbour Corner</h2><div class="tag">示範餐牌 Demo menu</div><h3>粉麵 Noodles</h3><div class="mi "><div style="flex:1">牛腩麵 Beef Brisket Noodles <small></small></div><div class="price">HK$58</div></div><div class="mi "><div style="flex:1">雲吞麵 Wonton Noodles <small></small></div><div class="price">HK$48</div></div><div class="mi out"><div style="flex:1">是日餐湯 Soup of the Day <span class="badge">售罄 Sold out</span><small></small></div><div class="price">HK$48</div></div><h3>飲品 Drinks</h3><div class="mi "><div style="flex:1">凍檸茶 Iced Lemon Tea <small>少甜、走甜都得</small></div><div class="price">HK$32</div></div><div class="mi "><div style="flex:1">凍奶茶 Iced Milk Tea <small></small></div><div class="price">HK$32</div></div>
